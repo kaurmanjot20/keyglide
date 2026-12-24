@@ -28,8 +28,9 @@ public sealed class PadView : Canvas
         {
             var (side, bottom) = (Width * SliderTracker.EdgeWidth, Height * SliderTracker.BottomHeight);
             var top = Height * ButtonRow.Height;
-            Strip(engine.Role(config.Left), 0, top, side, Height - top);
-            Strip(engine.Role(config.Right), Width - side, top, side, Height - top);
+            var sideHeight = Height - top - (media ? bottom : 0); // the media row has the corners
+            Strip(engine.Role(config.Left), 0, top, side, sideHeight);
+            Strip(engine.Role(config.Right), Width - side, top, side, sideHeight);
             if (!media) Strip(engine.Role(config.Bottom), side, Height - bottom, Width - 2 * side, bottom);
         }
 
