@@ -22,6 +22,8 @@ public sealed class SliderTracker
     private bool _engaged;
     private bool _multiple;    // two or more fingers seen since the pad was last clear
 
+    public bool LeftEnabled { get; set; } = true;
+    public bool RightEnabled { get; set; } = true;
     public bool BottomEnabled { get; set; }
 
     /// <summary>What the last frame did, for diagnostics.</summary>
@@ -52,7 +54,8 @@ public sealed class SliderTracker
             _id = c.Id;
             StartX = c.X;
             Status = SlideStatus.WaitingForMovement;
-            _side = c.X <= EdgeWidth ? Edge.Left : c.X >= 1 - EdgeWidth ? Edge.Right : null;
+            _side = LeftEnabled && c.X <= EdgeWidth ? Edge.Left
+                : RightEnabled && c.X >= 1 - EdgeWidth ? Edge.Right : null;
             _bottom = BottomEnabled && c.Y >= 1 - BottomHeight;
             (_x, _y, _engaged) = (c.X, c.Y, false);
         }

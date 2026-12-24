@@ -1,33 +1,26 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using PadKey.Core;
 
 namespace PadKey.App;
 
-/// <summary>Edits the three buttons of each app's layout and saves every change.</summary>
+/// <summary>Edits the three buttons of each app group. Every change is saved.</summary>
 public sealed class ButtonEditor : StackPanel
 {
-    private static readonly string ConfigFile = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PadKey", "config.json");
-
     private readonly ComboBox _layout = new() { DisplayMemberPath = nameof(Layout.Name), SelectedValuePath = nameof(Layout.Id) };
-    private readonly ComboBox _bottom = new();
     private readonly (ComboBox Action, TextBox Argument)[] _rows = new (ComboBox, TextBox)[Layout.ButtonCount];
     private readonly Button _add = new() { Margin = new Thickness(0, 8, 0, 0), Visibility = Visibility.Collapsed };
-    private readonly TextBlock _problem = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
+    private readonly SettingsStore _store;
     private string? _newApp;
     private bool _loading;
 
-    public Config Config { get; private set; }
-    public Layout Selected => Config.Layouts.First(l => l.Id == (string)_layout.SelectedValue);
-    public event Action? Changed;
+    private Config Config => _store.Config;
+    private Layout Selected => Config.Layouts.First(l => l.Id == (string)_layout.SelectedValue);
 
-    public ButtonEditor()
+    public ButtonEditor(SettingsStore store)
     {
-        Width = 290;
-        Margin = new Thickness(16, 0, 0, 0);
-        Config = Load();
+        _store = store;
+        Margin = new Thickness(12);
 
         Children.Add(new TextBlock { Text = "Edit buttons for" });
         Children.Add(_layout);
@@ -46,30 +39,22 @@ public sealed class ButtonEditor : StackPanel
             argument.TextChanged += (_, _) => Edit(index, new PadButton((ActionKind)action.SelectedItem, argument.Text));
         }
         Children.Add(_add);
-        Children.Add(new TextBlock { Text = "Bottom slider (all apps)", Margin = new Thickness(0, 12, 0, 0) });
-        foreach (var value in Enum.GetValues<BottomSlider>()) _bottom.Items.Add(value);
-        Children.Add(_bottom);
-        Children.Add(_problem);
-
-        _layout.SelectionChanged += (_, _) => { if (_layout.SelectedValue is not null) { ShowSelected(); Changed?.Invoke(); } };
-        _bottom.SelectionChanged += (_, _) =>
+        var restore = new Button { Content = "Restore default buttons", Margin = new Thickness(0, 16, 0, 0) };
+        restore.Click += (_, _) =>
         {
-            if (_loading) return;
-            Config = Config with { Bottom = (BottomSlider)_bottom.SelectedItem };
-            Save();
-            Changed?.Invoke();
+            _store.Update(Config with { Layouts = Config.Default.Layouts });
+            ShowLayouts(Config.LayoutFor(null).Id);
         };
+        Children.Add(restore);
+
+        _layout.SelectionChanged += (_, _) => { if (_layout.SelectedValue is not null) ShowSelected(); };
         _add.Click += (_, _) =>
         {
-            Config = Config.AddApp(_newApp!);
-            Save();
+            _store.Update(Config.AddApp(_newApp!));
             ShowLayouts(Config.LayoutFor(_newApp).Id);
             _add.Visibility = Visibility.Collapsed;
         };
 
-        _loading = true;
-        _bottom.SelectedItem = Config.Bottom;
-        _loading = false;
         ShowLayouts(Config.LayoutFor(null).Id);
     }
 
@@ -112,47 +97,11 @@ public sealed class ButtonEditor : StackPanel
         // Changing the action starts with an empty argument.
         if (buttons[index].Action != button.Action) button = button with { Argument = "" };
         buttons[index] = button;
-        Config = Config.With(Selected with { Buttons = buttons });
+        _store.Update(Config.With(Selected with { Buttons = buttons }));
 
         _loading = true;
         _rows[index].Argument.Text = button.Argument;
         _loading = false;
         ShowArgument(index, button.Action);
-        Save();
-        Changed?.Invoke();
-    }
-
-    private Config Load()
-    {
-        try
-        {
-            return File.Exists(ConfigFile) ? Config.Parse(File.ReadAllText(ConfigFile)) : Config.Default;
-        }
-        catch (InvalidDataException e)
-        {
-            // Keep the unreadable file so that nothing the user set up is lost.
-            File.Copy(ConfigFile, ConfigFile + ".bad", overwrite: true);
-            _problem.Text = $"{e.Message} Using the defaults; the old file is kept as config.json.bad.";
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            _problem.Text = $"Could not read settings: {e.Message}";
-        }
-        return Config.Default;
-    }
-
-    private void Save()
-    {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(ConfigFile)!);
-            File.WriteAllText(ConfigFile + ".tmp", Config.ToJson());
-            File.Move(ConfigFile + ".tmp", ConfigFile, overwrite: true);
-            _problem.Text = "";
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            _problem.Text = $"Could not save settings: {e.Message}";
-        }
     }
 }

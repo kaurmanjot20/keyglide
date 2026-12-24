@@ -8,7 +8,7 @@ namespace PadKey.Windows;
 /// The hooks run on their own thread so that UI work cannot delay them. Nothing is logged.</summary>
 public sealed class HoldKeyHook : IDisposable
 {
-    public const int RightCtrl = 0xA3, LeftWin = 0x5B, RightWin = 0x5C;
+    private const int LeftWin = 0x5B, RightWin = 0x5C;
 
     private const int HoldDelayMs = 200;
     private const int VkL = 0x4C;
@@ -25,6 +25,7 @@ public sealed class HoldKeyHook : IDisposable
     private Native.KeyboardHook _holdEvent; // the real key-down, replayed as it arrived
     private bool _injectedHoldDown;
     private HoldState _reported;
+    private bool _paused;
 
     /// <summary>Raised on a background thread.</summary>
     public event Action<HoldState>? StateChanged;
@@ -58,6 +59,29 @@ public sealed class HoldKeyHook : IDisposable
             }
         }
     }
+
+    /// <summary>While paused every key and mouse event passes through untouched.</summary>
+    public bool Paused
+    {
+        get { lock (_gate) return _paused; }
+        set
+        {
+            lock (_gate)
+            {
+                if (_paused == value) return;
+                if (value) Reset();
+                _paused = value;
+            }
+        }
+    }
+
+    /// <summary>Screen area of the clickable on-screen pad in physical pixels, or null.</summary>
+    public (int Left, int Top, int Right, int Bottom)? PadBounds
+    {
+        set { lock (_gate) _padBounds = value; }
+    }
+
+    private (int Left, int Top, int Right, int Bottom)? _padBounds;
 
     public bool PadOpen
     {
@@ -125,6 +149,7 @@ public sealed class HoldKeyHook : IDisposable
     {
         lock (_gate)
         {
+            if (_paused) return false;
             var down = (key.Flags & Native.LlkhfUp) == 0;
             var isHold = key.VirtualKey == _holdKey;
             if (isHold && down) _holdEvent = key;
@@ -181,7 +206,9 @@ public sealed class HoldKeyHook : IDisposable
 
         lock (_gate)
         {
-            var verdict = _controller.OnMouse(kind, button, Environment.TickCount64);
+            if (_paused) return false;
+            var onPad = _padBounds is { } b && mouse.X >= b.Left && mouse.X < b.Right && mouse.Y >= b.Top && mouse.Y < b.Bottom;
+            var verdict = _controller.OnMouse(kind, button, Environment.TickCount64, onPad);
             if (verdict == KeyVerdict.SendHoldThenThis)
             {
                 _injectedHoldDown = true;

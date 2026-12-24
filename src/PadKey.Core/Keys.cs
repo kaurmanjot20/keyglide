@@ -3,6 +3,11 @@ namespace PadKey.Core;
 /// <summary>Virtual-key chords, written as text such as "Ctrl+Shift+Esc".</summary>
 public static class Keys
 {
+    public const int RightCtrl = 0xA3;
+
+    /// <summary>Any keyboard key except Esc.</summary>
+    public static bool CanHold(int key) => key is >= 0x08 and <= 0xFE and not 0x1B;
+
     private const int Shift = 0x10, Ctrl = 0x11, Alt = 0x12, Win = 0x5B, Tab = 0x09;
 
     private static readonly Dictionary<string, int> Named = new(StringComparer.OrdinalIgnoreCase)

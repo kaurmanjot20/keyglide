@@ -163,6 +163,16 @@ public class HoldControllerTests
     }
 
     [Fact]
+    public void In_mouse_mode_clicks_and_wheel_on_the_open_pad_reach_it()
+    {
+        Open();
+
+        Assert.Equal(KeyVerdict.Pass, _pad.OnMouse(MouseEvent.ButtonDown, 1, now: 1000, onPad: true));
+        Assert.Equal(KeyVerdict.Pass, _pad.OnMouse(MouseEvent.Wheel, 0, now: 1001, onPad: true));
+        Assert.Equal(HoldState.Open, _pad.State);
+    }
+
+    [Fact]
     public void Reset_forgets_everything()
     {
         Open();

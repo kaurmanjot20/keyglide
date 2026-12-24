@@ -92,6 +92,17 @@ public class SliderTrackerTests
         Assert.Equal(edge, Move(x, y)!.Value.Edge);
     }
 
+    [Theory]
+    [InlineData(0.05)]
+    [InlineData(0.95)]
+    public void A_side_slider_that_is_off_does_nothing(double x)
+    {
+        _sliders.LeftEnabled = _sliders.RightEnabled = false;
+        Move(x, 0.8);
+
+        Assert.Null(Move(x, 0.5));
+    }
+
     [Fact]
     public void Small_wobbles_do_nothing()
     {

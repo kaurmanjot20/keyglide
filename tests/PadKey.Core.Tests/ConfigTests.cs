@@ -26,11 +26,11 @@ public class ConfigTests
         {
             Buttons = [new(ActionKind.Shortcut, "Ctrl+L", "Address bar"), new(ActionKind.Copy), new(ActionKind.TypeText, "héllo")],
         };
-        var config = Config.Default.With(edited) with { Bottom = BottomSlider.Seek };
+        var config = Config.Default.With(edited) with { Bottom = SliderRole.Seek };
 
         var loaded = Config.Parse(config.ToJson());
 
-        Assert.Equal(BottomSlider.Seek, loaded.Bottom);
+        Assert.Equal(SliderRole.Seek, loaded.Bottom);
         Assert.Equal(edited.Buttons, loaded.LayoutFor("chrome").Buttons);
         Assert.Equal(config.Layouts.Count, loaded.Layouts.Count);
     }

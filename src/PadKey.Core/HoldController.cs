@@ -37,12 +37,15 @@ public sealed class HoldController(int holdKey)
         return KeyVerdict.SendHoldThenThis;
     }
 
-    public KeyVerdict OnMouse(MouseEvent mouse, int button, long now)
+    public KeyVerdict OnMouse(MouseEvent mouse, int button, long now, bool onPad = false)
     {
         if (mouse == MouseEvent.ButtonUp)
             return _blockedButtons.Remove(button) ? KeyVerdict.Swallow : KeyVerdict.Pass;
 
         if (State is HoldState.Idle or HoldState.PassThrough) return KeyVerdict.Pass;
+
+        // Mouse mode: the pointer is over the on-screen pad, which handles it.
+        if (onPad && State == HoldState.Open) return KeyVerdict.Pass;
 
         if (_fingers > 0 || now - _liftedAt <= LiftGraceMs)
         {

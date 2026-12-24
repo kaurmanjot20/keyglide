@@ -36,8 +36,16 @@ public static class Actions
         }
     }
 
-    public static void ScrollHorizontally(int amount) =>
-        Send([new Native.Input { Type = Native.InputMouse, MouseData = amount, MouseFlags = Native.MouseeventfHWheel, MouseExtraInfo = Native.Tag }]);
+    public static void Scroll(int amount, bool horizontal) => Send(
+    [
+        new Native.Input
+        {
+            Type = Native.InputMouse,
+            MouseData = amount,
+            MouseFlags = horizontal ? Native.MouseeventfHWheel : Native.MouseeventfWheel,
+            MouseExtraInfo = Native.Tag,
+        },
+    ]);
 
     /// <summary>Presses the keys in order, then releases them in reverse.</summary>
     public static string? Press(int[] keys) => Send(

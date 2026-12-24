@@ -104,7 +104,7 @@ internal static class Native
 
     public const int WhKeyboardLl = 13, WhMouseLl = 14;
     public const nint Tag = 0x5041444B; // marks our own injected input ("PADK")
-    public const uint KeyeventfUnicode = 0x0004, MouseeventfHWheel = 0x1000;
+    public const uint KeyeventfUnicode = 0x0004, MouseeventfHWheel = 0x1000, MouseeventfWheel = 0x0800;
     public const uint WmQuit = 0x0012;
     public const uint LlkhfExtended = 0x01, LlkhfUp = 0x80;
     public const uint InputMouse = 0, InputKeyboard = 1, KeyeventfKeyUp = 0x0002;
@@ -170,6 +170,41 @@ internal static class Native
 
     [DllImport("user32.dll", EntryPoint = "GetClassNameW", CharSet = CharSet.Unicode)]
     public static extern int GetClassName(nint window, [Out] char[] name, int length);
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct Rect
+    {
+        public int Left, Top, Right, Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct MonitorInfo
+    {
+        public uint Size;
+        public Rect Monitor, Work;
+        public uint Flags;
+    }
+
+    [DllImport("user32.dll")]
+    public static extern nint MonitorFromWindow(nint window, uint flags);
+
+    [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
+    public static extern bool GetMonitorInfo(nint monitor, ref MonitorInfo info);
+
+    [DllImport("shcore.dll")]
+    public static extern int GetDpiForMonitor(nint monitor, int type, out uint x, out uint y);
+
+    [DllImport("user32.dll")]
+    public static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    public static extern nint GetWindowLongPtr(nint window, int index);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+    public static extern nint SetWindowLongPtr(nint window, int index, nint value);
+
+    [DllImport("shell32.dll")]
+    public static extern int SHQueryUserNotificationState(out int state);
 
     [DllImport("user32.dll")]
     public static extern nint GetForegroundWindow();

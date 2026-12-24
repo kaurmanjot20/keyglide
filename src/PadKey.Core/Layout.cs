@@ -12,7 +12,9 @@ public enum ActionKind
     Open, Shortcut, TypeText,
 }
 
-public enum BottomSlider { Off, Seek, Scroll }
+public enum SliderRole { Off, Brightness, Volume, Seek, Scroll }
+
+public enum OverlayMode { Full, Minimal, Off }
 
 /// <summary>Argument is the app, file or link to open, the shortcut, or the text to type.</summary>
 public sealed record PadButton(ActionKind Action, string Argument = "", string Label = "")
@@ -30,14 +32,23 @@ public sealed record Layout(string Id, string Name, IReadOnlyList<string> Apps, 
     public const int ButtonCount = 3;
 }
 
-public sealed record Config(int Version, BottomSlider Bottom, IReadOnlyList<Layout> Layouts)
+public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout> Layouts)
 {
-    private const int CurrentVersion = 1;
+    public SliderRole Left { get; init; } = SliderRole.Brightness;
+    public SliderRole Right { get; init; } = SliderRole.Volume;
+    public int HoldKey { get; init; } = Keys.RightCtrl;
+    public OverlayMode Overlay { get; init; } = OverlayMode.Full;
+    public bool PauseInFullScreen { get; init; } = true;
+    /// <summary>Use the on-screen mouse pad even if there is a precision touchpad.</summary>
+    public bool MouseMode { get; init; }
+    public bool SetupDone { get; init; }
+
+    private const int CurrentVersion = 2;
     private const string DefaultId = "default";
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 
-    public static Config Default { get; } = new(CurrentVersion, BottomSlider.Off,
+    public static Config Default { get; } = new(CurrentVersion, SliderRole.Off,
     [
         new(DefaultId, "Everything else", [],
             [new(ActionKind.PreviousTrack), new(ActionKind.PlayPause), new(ActionKind.NextTrack)]),
@@ -77,7 +88,7 @@ public sealed record Config(int Version, BottomSlider Bottom, IReadOnlyList<Layo
         try { config = JsonSerializer.Deserialize<Config>(json, Json); }
         catch (JsonException e) { throw new InvalidDataException("The settings file is damaged.", e); }
 
-        if (config is not { Version: CurrentVersion, Layouts: not null }
+        if (config is not { Version: 1 or CurrentVersion, Layouts: not null }
             || config.Layouts.Any(l => l is not { Id: not null, Name: not null, Apps: not null, Buttons: not null }))
             throw new InvalidDataException("The settings file is damaged or from a newer version.");
 
@@ -91,6 +102,11 @@ public sealed record Config(int Version, BottomSlider Bottom, IReadOnlyList<Layo
         }).ToList();
         if (layouts.All(l => l.Id != DefaultId)) layouts.Insert(0, fallback);
 
-        return config with { Layouts = layouts };
+        return config with
+        {
+            Version = CurrentVersion,
+            Layouts = layouts,
+            HoldKey = Keys.CanHold(config.HoldKey) ? config.HoldKey : Keys.RightCtrl,
+        };
     }
 }
