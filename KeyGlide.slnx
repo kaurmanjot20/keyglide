@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KeyGlide.App/KeyGlide.App.csproj" />
+    <Project Path="src/KeyGlide.Core/KeyGlide.Core.csproj" />
+    <Project Path="src/KeyGlide.Windows/KeyGlide.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KeyGlide.Core.Tests/KeyGlide.Core.Tests.csproj" />
+    <Project Path="tests/KeyGlide.Windows.Tests/KeyGlide.Windows.Tests.csproj" />
+  </Folder>
+</Solution>

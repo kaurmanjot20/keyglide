@@ -1,0 +1,63 @@
+; Per-user installer: no administrator rights. Build with build-installer.ps1.
+Unicode true
+!define VERSION "1.0.0"
+!define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\KeyGlide"
+!define RUN "Software\Microsoft\Windows\CurrentVersion\Run"
+
+Name "KeyGlide"
+OutFile "..\dist\KeyGlide-${VERSION}-setup.exe"
+InstallDir "$LOCALAPPDATA\Programs\KeyGlide"
+RequestExecutionLevel user
+SetCompressor /SOLID lzma
+Icon "..\assets\keyglide.ico"
+UninstallIcon "..\assets\keyglide.ico"
+ManifestSupportedOS all
+
+Page instfiles
+UninstPage uninstConfirm
+UninstPage instfiles
+
+!macro CloseApp
+  nsExec::Exec 'taskkill /F /IM KeyGlide.exe'
+  Pop $0
+  Sleep 1000
+!macroend
+
+; The app was called PadKey. Take that copy away so that two do not run. Its settings stay in
+; %APPDATA%, and its startup entry stays for KeyGlide to take over.
+!macro RemoveOldName
+  IfFileExists "$LOCALAPPDATA\Programs\PadKey\PadKey.exe" 0 old_done
+  nsExec::Exec 'taskkill /F /IM PadKey.exe'
+  Pop $0
+  Sleep 1000
+  Delete "$SMPROGRAMS\PadKey.lnk"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PadKey"
+  RMDir /r "$LOCALAPPDATA\Programs\PadKey"
+  old_done:
+!macroend
+
+Section
+  !insertmacro CloseApp
+  !insertmacro RemoveOldName
+  SetOutPath "$INSTDIR"
+  File /r "..\publish\*"
+  WriteUninstaller "$INSTDIR\uninstall.exe"
+  CreateShortcut "$SMPROGRAMS\KeyGlide.lnk" "$INSTDIR\KeyGlide.exe"
+  WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "KeyGlide"
+  WriteRegStr HKCU "${UNINSTALL}" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKCU "${UNINSTALL}" "DisplayIcon" "$INSTDIR\KeyGlide.exe"
+  WriteRegStr HKCU "${UNINSTALL}" "UninstallString" '"$INSTDIR\uninstall.exe"'
+  WriteRegDWORD HKCU "${UNINSTALL}" "NoModify" 1
+  WriteRegDWORD HKCU "${UNINSTALL}" "NoRepair" 1
+  IfSilent +2
+    Exec '"$INSTDIR\KeyGlide.exe"'
+SectionEnd
+
+; Settings in %APPDATA%\KeyGlide are kept.
+Section "Uninstall"
+  !insertmacro CloseApp
+  DeleteRegValue HKCU "${RUN}" "KeyGlide"
+  DeleteRegKey HKCU "${UNINSTALL}"
+  Delete "$SMPROGRAMS\KeyGlide.lnk"
+  RMDir /r "$INSTDIR"
+SectionEnd
