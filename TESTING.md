@@ -1,115 +1,61 @@
-# Manual tests
+# Testing KeyGlide
 
-Hold key below means Right Ctrl unless you chose another. Close any running KeyGlide first (tray icon, Exit).
+Thanks for trying it. You don't need to do all of this; any section helps. When something goes wrong,
+please note your laptop model, your Windows version and what you did just before.
 
-## 1. Install and first run
-1. Run `dist\KeyGlide-1.0.0-setup.exe`. SmartScreen may warn: More info, Run anyway.
-2. KeyGlide starts and shows setup (only if setup was never finished).
-3. Choose the hold key, hold it: the pad appears and setup says "Pad is open". Finish.
-4. A tray icon stays near the clock. Double-click opens settings.
+"Hold key" means Right Ctrl unless you chose another one.
 
-## 2. Hold key
-1. Hold it: pad appears. Release: pad goes.
-2. While held, one finger moves: cursor frozen, taps and clicks do nothing.
-3. Ctrl+C, Ctrl+V, Ctrl+A and Ctrl+click with the hold key still work.
-4. Hold it, press Win+L, unlock, type: no stuck Ctrl. Repeat with sleep and wake.
-5. With Left Windows as hold key: a tap opens Start, a long hold does not, Win+E, Win+D and Win+L work.
+## Install
 
-## 3. Sliders
-1. Left edge: brightness, with the Windows popup.
-2. Right edge: volume, with the Windows popup.
-3. A finger that starts in the middle, or swipes inward from an edge, changes nothing.
-4. Settings, General: set the bottom slider to Seek (try over a video), then Scroll. Set a side slider to Off.
+1. Run `KeyGlide-1.0.0-setup.exe`. If Windows warns you, choose More info, then Run anyway.
+2. In the setup window, hold the key. The pad should appear and the window should say "It works".
+3. Click Finish. An icon stays near the clock. Double-click it to open settings.
 
-## 4. Buttons and apps
-1. In a browser: previous tab, new tab, next tab.
-2. VS Code: go to file, save, commands. Word or Excel: undo, save, redo. Notepad: copy, paste, undo.
-3. Desktop or a music app: previous, play/pause, next.
-4. Settings, Buttons: change a button, exit, restart: it stays. Try "Give <app> its own buttons".
-5. Try Lock, Sleep, Screenshot, Task view, Show desktop, Open, Shortcut and Type text.
-6. Sliding from a top corner moves the slider and does not press the button.
+## The hold key
 
-## 5. Overlay
-1. Typing continues in the app while the pad shows (it never takes focus).
-2. Settings, General, Overlay: Full, Minimal, Off.
-3. Second monitor with different scaling: click a window there, hold the key. The pad appears on that
-   monitor, sharp and fully visible.
+- Hold it and move one finger. The cursor stays put, and taps don't click.
+- Release it. The pad goes away and the touchpad works as usual.
+- Ctrl+C, Ctrl+V and Ctrl+click should still work if your hold key is a Ctrl key.
+- Hold it, press Win+L, sign back in and type. Nothing should act as if a key is stuck.
+- If you use a Windows key as the hold key, a quick tap should still open Start.
 
-## 6. Mouse mode
-Tick "Always use the on-screen mouse pad" (or use a PC with no precision touchpad).
-1. Hold the key, click each button: the action happens in the app behind.
-2. Scroll the wheel over each slider strip.
-3. Hold the key and Ctrl+click outside the pad: works as normal.
+## Sliders
 
-## 7. Settings, tray, full screen
-1. Tick "Start KeyGlide with Windows", restart the PC: KeyGlide is in the tray and settings are unchanged.
-2. Full-screen video or game: the hold key behaves as a normal key. Leave full screen: pad works again.
-3. Tray, Pause: hold key is normal. Unpause.
-4. Start KeyGlide twice: the second start only opens settings.
+- Left edge changes brightness, right edge changes volume.
+- A finger that starts in the middle shouldn't move either one.
+- Under Controls, set Bottom edge to Seek and try it over a video. Then try Scroll in a spreadsheet.
 
-## 7b. Settings app and switches
-1. The switch at the top of the sidebar turns KeyGlide off and on. The tray menu item stays in step.
-2. Apps: turn "KeyGlide in these apps" off for browsers. In a browser the hold key is a normal key.
-3. Turn one button off: it vanishes from the pad and tapping there does nothing.
-4. Add an app, then remove it.
-5. Check the window in Windows light and dark mode (restart KeyGlide after switching).
+## Buttons
 
-## 7c. Media row
-1. Play music, then click into a browser. Hold the key: tab buttons on top, media buttons at the bottom.
-2. Tap bottom middle: music pauses, without leaving the browser.
-3. Slide up from a bottom corner: brightness or volume moves, no button fires.
-4. Settings, Controls, Bottom edge: Seek or Scroll replaces the row; Off removes it.
+- In a browser you should get tab buttons. In a music app or on the desktop, media buttons.
+- While in a browser with music playing, tap the bottom middle. The music should pause.
+- Under Apps, change a button, restart KeyGlide and check that it stayed.
+- Give one more app its own buttons, then remove it.
+- Switch a button off. Tapping where it was should do nothing.
 
-## 7d. Drawing shortcuts
-0. On the desktop there is one row of media buttons, not two. A shape may start on a button; a tap still presses it.
-1. Settings, Shapes, Add shape. Hold the key and draw a V three times. Choose an action, such as Open `notepad`.
-2. In any app, hold the key, draw V in the middle, lift: the action runs and the pad names it.
-3. Draw something else: "Not recognised", nothing happens.
-4. Add a second, different shape. Draw each ten times and count the misses.
-5. Limit a shape to web browsers: it works only there.
-6. Buttons and sliders still work, and drawing through them from the middle presses nothing.
+## Drawing
 
-## 7e. Built-in letters and the bottom slider
-1. Settings, Shapes, Add a letter, Letter C. Choose Open `notepad`. Draw C on the pad: Notepad opens.
-2. Controls, Bottom edge, Seek. Play a YouTube video, click the player, hold the key, slide sideways along the bottom.
-3. Bottom edge, Scroll. In Excel, hold the key and slide along the bottom: columns scroll.
-4. Set the bottom edge back to Media.
+- Under Shapes, add the letter C and set it to open Notepad. Hold the key and draw a C in the middle.
+- Draw your own shape three times, give it an action and try it ten times. How often did it miss?
+- Scribble something random. It should say "Not recognised".
+- Pick an app with Select app, or paste a link, and check that each opens.
+- Record a shortcut such as Ctrl+Shift+Esc. Task Manager shouldn't open while you're recording.
 
-## 7f. Loose letters
-Draw each added letter wide, tall, slightly tilted and from the other end, 10 tries in all. Count misses.
-Then draw a line and a scribble: both must say "Not recognised".
+## The screen
 
-## 7g. Shapes that open apps
-1. A shape with Open `Spotify` starts Spotify, although Windows does not find it by name alone.
-2. A shape set to "Works in all apps" works in front of any app; "Only in ..." works only there.
+- Under Controls, try each "Pad on screen" option.
+- With two monitors, the pad should show on the one with the window you're using.
+- In a full-screen video or game, the hold key should behave like a normal key.
+- Switch Windows between light and dark mode and look through the settings pages.
 
-## 7h. Selecting apps
-1. A shape, Open app or link, Select app: search, choose Calculator. The pad shows its name and it opens.
-2. Repeat with Spotify and Brave.
-3. Clear the choice by typing a link; the link opens instead.
+## Without a precision touchpad
 
-## 7i. Recording shortcuts
-1. A shape, Keyboard shortcut, Record shortcut, press Ctrl+Shift+Esc: the button shows it, Task Manager does not open.
-2. Record Win+D and Alt+Tab the same way; neither acts while recording.
-3. Record again and press Esc: nothing changes. Record, then click elsewhere: the keyboard works normally.
+You can also turn on Mouse mode under General.
 
-## 7j. New look
+- Hold the key and click the buttons.
+- Scroll the mouse wheel over the edge strips.
 
-1. Open settings. Check each page in dark mode, then switch Windows to light mode and look again.
-2. Change the Windows accent colour. Switches and the sidebar mark should follow it.
-3. Click every switch and list, and resize the window.
-4. Hold the key. Check the pad in Minimal and Full, then press each button and use each slider.
+## Uninstall
 
-## 7k. Rename from PadKey
-
-1. With the old PadKey installed, run `dist\KeyGlide-1.0.0-setup.exe`.
-2. KeyGlide opens with your hold key, buttons and shapes. Setup does not show.
-3. The Start menu and Windows Settings, Apps, list KeyGlide and no PadKey.
-4. Task Manager, Startup apps, lists KeyGlide with the same on or off state as before.
-
-## 8. Install on a second PC
-1. Run the installer on another PC, ideally another laptop brand, and Windows 10.
-2. Repeat sections 2 to 4. On a desktop with a mouse, section 6.
-3. Uninstall from Windows Settings, Apps: Start menu entry, folder and startup entry are gone.
-   Settings remain in `%APPDATA%\KeyGlide`.
-4. Run an antivirus scan on the installer before sharing it.
+Remove KeyGlide from Windows Settings, Apps. The Start menu entry and startup entry should disappear.
+Your settings stay in `%APPDATA%\KeyGlide`.
