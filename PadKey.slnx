@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PadKey.App/PadKey.App.csproj" />
+    <Project Path="src/PadKey.Core/PadKey.Core.csproj" />
+    <Project Path="src/PadKey.Windows/PadKey.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PadKey.Core.Tests/PadKey.Core.Tests.csproj" />
+    <Project Path="tests/PadKey.Windows.Tests/PadKey.Windows.Tests.csproj" />
+  </Folder>
+</Solution>
