@@ -1,7 +1,6 @@
 namespace PadKey.Core;
 
-/// <summary>Ready-made one-stroke letters, so that nothing has to be taught. Written the usual way:
-/// direction and starting point matter to the recogniser.</summary>
+/// <summary>Ready-made one-stroke letters, so that nothing has to be taught.</summary>
 public static class Letters
 {
     private static readonly SortedDictionary<char, IReadOnlyList<IReadOnlyList<PadPoint>>> All = new()

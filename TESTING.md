@@ -75,6 +75,10 @@ Tick "Always use the on-screen mouse pad" (or use a PC with no precision touchpa
 3. Bottom edge, Scroll. In Excel, hold the key and slide along the bottom: columns scroll.
 4. Set the bottom edge back to Media.
 
+## 7f. Loose letters
+Draw each added letter wide, tall, slightly tilted and from the other end, 10 tries in all. Count misses.
+Then draw a line and a scribble: both must say "Not recognised".
+
 ## 8. Install on a second PC
 1. Run the installer on another PC, ideally another laptop brand, and Windows 10.
 2. Repeat sections 2 to 4. On a desktop with a mouse, section 6.

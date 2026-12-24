@@ -7,7 +7,8 @@ public readonly record struct PadPoint(double X, double Y);
 public sealed record Shape(string Id, string? Scope, PadButton Action, IReadOnlyList<IReadOnlyList<PadPoint>> Samples);
 
 /// <summary>Compares a drawing with the user's own samples, after the $1 recogniser of Wobbrock,
-/// Wilson and Li (2007). Rotation is not corrected, so an arrow up and an arrow down stay different.
+/// Wilson and Li (2007). Proportions, a small tilt and which end the stroke starts from are forgiven. A
+/// large turn is not, so an arrow up and an arrow down stay different.
 /// Runs on the PC; nothing is sent anywhere.</summary>
 public static class ShapeRecognizer
 {
@@ -17,10 +18,10 @@ public static class ShapeRecognizer
 
     public static Shape? Match(IReadOnlyList<PadPoint> drawing, IEnumerable<Shape> shapes, string? layoutId)
     {
-        var drawn = Normalise(drawing);
+        var drawn = Variants(drawing);
         var close = shapes
             .Where(s => s.Scope is null || s.Scope == layoutId)
-            .Select(s => (Shape: s, Distance: s.Samples.Min(sample => Distance(drawn, Normalise(sample)))))
+            .Select(s => (Shape: s, Distance: s.Samples.Min(sample => Best(drawn, Normalise(sample)))))
             .Where(c => c.Distance <= Threshold)
             .OrderBy(c => c.Distance)
             .ToList();
@@ -37,14 +38,36 @@ public static class ShapeRecognizer
 
     /// <summary>True if two drawings would be taken for the same shape.</summary>
     public static bool Alike(IReadOnlyList<PadPoint> a, IReadOnlyList<PadPoint> b) =>
-        Distance(Normalise(a), Normalise(b)) <= Threshold;
+        Best(Variants(a), Normalise(b)) <= Threshold;
+
+    // A closed loop and an open shape are never the same, however close their points run.
+    private static double Best(IEnumerable<PadPoint[]> drawn, PadPoint[] sample) => drawn
+        .Where(d => Math.Abs(Length(d[0], d[^1]) - Length(sample[0], sample[^1])) <= 0.5)
+        .Select(d => Distance(d, sample))
+        .DefaultIfEmpty(double.MaxValue)
+        .Min();
+
+    // The drawing as it is, tilted a little each way, and each of those from the other end.
+    private static List<PadPoint[]> Variants(IReadOnlyList<PadPoint> drawing)
+    {
+        var variants = new List<PadPoint[]>();
+        foreach (var degrees in (int[])[0, -10, 10, -20, 20])
+        {
+            var (sin, cos) = Math.SinCos(degrees * Math.PI / 180);
+            var turned = Normalise([.. drawing.Select(p => new PadPoint(p.X * cos - p.Y * sin, p.X * sin + p.Y * cos))]);
+            variants.Add(turned);
+            variants.Add([.. turned.Reverse()]);
+        }
+        return variants;
+    }
 
     private static double Distance(PadPoint[] a, PadPoint[] b) =>
         a.Zip(b).Average(p => Length(p.First, p.Second));
 
     private static double Length(PadPoint a, PadPoint b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
 
-    // Evenly spaced points, centred, longest side 1. Uniform scaling keeps a line a line.
+    // Evenly spaced points, centred, stretched to a square. Something nearly straight is scaled
+    // evenly instead, because stretching it would turn its wobble into a shape.
     private static PadPoint[] Normalise(IReadOnlyList<PadPoint> path)
     {
         var total = path.Zip(path.Skip(1)).Sum(p => Length(p.First, p.Second));
@@ -65,9 +88,20 @@ public static class ShapeRecognizer
         }
 
         var (cx, cy) = (result.Average(p => p.X), result.Average(p => p.Y));
-        var size = Math.Max(result.Max(p => p.X) - result.Min(p => p.X), result.Max(p => p.Y) - result.Min(p => p.Y));
+        var (w, h) = (result.Max(p => p.X) - result.Min(p => p.X), result.Max(p => p.Y) - result.Min(p => p.Y));
+        var size = Math.Max(w, h);
         if (size <= 0) size = 1;
-        return [.. result.Select(p => new PadPoint((p.X - cx) / size, (p.Y - cy) / size))];
+        var (sx, sy) = IsStraight(result, cx, cy) ? (size, size) : (w, h);
+        return [.. result.Select(p => new PadPoint((p.X - cx) / sx, (p.Y - cy) / sy))];
+    }
+
+    // Narrow in its own direction, whichever way it is turned (the ratio of the principal axes).
+    private static bool IsStraight(PadPoint[] points, double cx, double cy)
+    {
+        var (xx, yy, xy) = (points.Average(p => (p.X - cx) * (p.X - cx)), points.Average(p => (p.Y - cy) * (p.Y - cy)),
+            points.Average(p => (p.X - cx) * (p.Y - cy)));
+        var spread = Math.Sqrt((xx - yy) * (xx - yy) + 4 * xy * xy);
+        return xx + yy - spread < 0.04 * (xx + yy + spread);
     }
 }
 
