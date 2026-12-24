@@ -17,12 +17,13 @@ public sealed class Shell : IDisposable
     {
         (_engine, _store) = (engine, store);
 
-        var pause = new Forms.ToolStripMenuItem("Pause") { CheckOnClick = true };
-        pause.CheckedChanged += (_, _) => _engine.Paused = pause.Checked;
+        var on = new Forms.ToolStripMenuItem("PadKey on") { Checked = store.Config.Enabled };
+        on.Click += (_, _) => store.Update(store.Config with { Enabled = !store.Config.Enabled });
+        store.Changed += () => on.Checked = store.Config.Enabled;
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add("Settings", null, (_, _) => ShowSettings());
         menu.Items.Add("Run setup again", null, (_, _) => ShowSetup());
-        menu.Items.Add(pause);
+        menu.Items.Insert(0, on);
         menu.Items.Add("Exit", null, (_, _) => Application.Current.Shutdown());
 
         _tray = new Forms.NotifyIcon

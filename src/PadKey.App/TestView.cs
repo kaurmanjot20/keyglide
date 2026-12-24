@@ -24,7 +24,7 @@ public sealed class TestView : DockPanel
     public TestView(Engine engine, SettingsStore store)
     {
         (_engine, _store) = (engine, store);
-        Margin = new Thickness(12);
+        Margin = new Thickness(0);
         foreach (var child in new UIElement[] { _info, _scratch, _record })
         {
             SetDock(child, Dock.Top);

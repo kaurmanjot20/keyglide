@@ -4,45 +4,71 @@ using PadKey.Core;
 
 namespace PadKey.App;
 
-/// <summary>Buttons, general settings and the touchpad test. Closing it leaves PadKey in the tray.</summary>
+/// <summary>Sidebar with the master switch, and one page at a time. Closing it leaves PadKey running.</summary>
 public sealed class SettingsWindow : Window
 {
+    private readonly ContentControl _page = new() { Margin = new Thickness(28, 24, 28, 24), Focusable = false };
+    private readonly StackPanel _nav = new() { Margin = new Thickness(0, 16, 0, 0) };
+
     public SettingsWindow(Engine engine, SettingsStore store)
     {
-        Title = "PadKey settings";
-        Width = 640;
-        Height = 760;
+        Title = "PadKey";
+        Width = 820;
+        Height = 640;
+        MinWidth = 720;
+        MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        Theme.Apply(this);
 
-        var editor = new ButtonEditor(store);
+        var status = Theme.Text("", "Caption");
+        var master = Theme.Switch("PadKey", store.Config.Enabled, on => store.Update(store.Config with { Enabled = on }));
+        var head = Theme.Row("PadKey", master);
+        ((StackPanel)head.Children[1]).Children.Add(status);
+
+        var editor = new ButtonEditor(store, engine);
         var test = new TestView(engine, store);
-        var problem = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0), Text = store.Problem };
+        var problem = Theme.Text(store.Problem, "Caption");
 
-        var general = new StackPanel
+        var controls = Page("Controls",
+            Theme.Card(
+                Theme.Row("Hold key", new KeyPicker(engine, store)),
+                Theme.Row("Pad on screen", Ui.Choice(store.Config.Overlay, v => store.Update(store.Config with { Overlay = v })))),
+            Theme.Card(
+                Theme.Row("Left edge", Ui.Choice(store.Config.Left, v => store.Update(store.Config with { Left = v }))),
+                Theme.Row("Right edge", Ui.Choice(store.Config.Right, v => store.Update(store.Config with { Right = v }))),
+                Theme.Row("Bottom edge", Ui.Choice(store.Config.Bottom, v => store.Update(store.Config with { Bottom = v })))));
+        var general = Page("General",
+            Theme.Card(
+                Theme.Row("Start with Windows", Ui.StartWithWindows()),
+                Theme.Row("Pause in full screen", Theme.Switch("Pause in full screen", store.Config.PauseInFullScreen,
+                    v => store.Update(store.Config with { PauseInFullScreen = v })), "Games, videos and presentations."),
+                Theme.Row("Mouse mode", Theme.Switch("Mouse mode", store.Config.MouseMode,
+                    v => store.Update(store.Config with { MouseMode = v })), "Use the pad on screen with a mouse, even with a precision touchpad.")),
+            Theme.Text("PadKey does not work while an app running as administrator is in front.", "Caption"),
+            problem);
+
+        AddPage("Apps", editor, selected: true);
+        AddPage("Controls", controls);
+        AddPage("General", general);
+        AddPage("Try it", test, scrolls: false);
+
+        var sidebar = new Border
         {
-            Margin = new Thickness(12),
-            Children =
-            {
-                new KeyPicker(engine, store),
-                Ui.Choice("Left slider", store.Config.Left, v => store.Update(store.Config with { Left = v })),
-                Ui.Choice("Right slider", store.Config.Right, v => store.Update(store.Config with { Right = v })),
-                Ui.Choice("Bottom slider", store.Config.Bottom, v => store.Update(store.Config with { Bottom = v })),
-                Ui.Choice("Overlay", store.Config.Overlay, v => store.Update(store.Config with { Overlay = v })),
-                Ui.Check("Always use the on-screen mouse pad", store.Config.MouseMode, v => store.Update(store.Config with { MouseMode = v })),
-                Ui.Check("Pause during full-screen apps and presentations", store.Config.PauseInFullScreen, v => store.Update(store.Config with { PauseInFullScreen = v })),
-                Ui.StartWithWindows(),
-                new TextBlock { Text = "Apps running as administrator do not receive PadKey's keys, and the hold key does not work while they are in front.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 16, 0, 0) },
-                problem,
-            },
+            Width = 200,
+            Padding = new Thickness(12, 18, 12, 12),
+            Child = new StackPanel { Children = { head, _nav } },
         };
+        sidebar.SetResourceReference(Border.BackgroundProperty, "SidebarBrush");
+        DockPanel.SetDock(sidebar, Dock.Left);
+        Content = new DockPanel { Children = { sidebar, _page } };
 
-        var tabs = new TabControl();
-        tabs.Items.Add(new TabItem { Header = "Buttons", Content = new ScrollViewer { Content = editor, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } });
-        tabs.Items.Add(new TabItem { Header = "General", Content = general });
-        tabs.Items.Add(new TabItem { Header = "Touchpad test", Content = test });
-        Content = tabs;
-
-        void OnChanged() => problem.Text = store.Problem;
+        void OnChanged()
+        {
+            problem.Text = store.Problem;
+            master.IsChecked = store.Config.Enabled; // the tray menu can change it too
+            status.Text = store.Config.Enabled ? "On" : "Off";
+        }
+        OnChanged();
         store.Changed += OnChanged;
         engine.AppChanged += editor.Show;
         test.IsVisibleChanged += (_, _) => { test.Detach(); if (test.IsVisible) test.Attach(); };
@@ -53,5 +79,27 @@ public sealed class SettingsWindow : Window
             test.Detach();
         };
         if (engine.App.Length > 0) editor.Show(engine.App);
+    }
+
+    /// <summary>Selects a sidebar page by its position.</summary>
+    public void SelectPage(int index) => ((RadioButton)_nav.Children[index]).IsChecked = true;
+
+    private static StackPanel Page(string title, params UIElement[] content)
+    {
+        var page = new StackPanel { Children = { Theme.Text(title, "Title") } };
+        foreach (var element in content) page.Children.Add(element);
+        return page;
+    }
+
+    private void AddPage(string name, FrameworkElement content, bool selected = false, bool scrolls = true)
+    {
+        var page = scrolls
+            ? new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false }
+            : (FrameworkElement)content;
+        var item = new RadioButton { Content = name, GroupName = "pages" };
+        item.SetResourceReference(StyleProperty, "SidebarItem");
+        item.Checked += (_, _) => _page.Content = page;
+        _nav.Children.Add(item);
+        item.IsChecked = selected;
     }
 }

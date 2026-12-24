@@ -19,6 +19,7 @@ internal static class Program
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Startup += (_, _) =>
         {
+            Theme.Load(app);
             var store = new SettingsStore();
             var engine = new Engine(store);
             var shell = new Shell(engine, store);

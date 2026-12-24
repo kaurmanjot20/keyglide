@@ -203,6 +203,9 @@ internal static class Native
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
     public static extern nint SetWindowLongPtr(nint window, int index, nint value);
 
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
+
     [DllImport("shell32.dll")]
     public static extern int SHQueryUserNotificationState(out int state);
 

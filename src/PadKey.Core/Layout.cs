@@ -19,21 +19,41 @@ public enum OverlayMode { Full, Minimal, Off }
 /// <summary>Argument is the app, file or link to open, the shortcut, or the text to type.</summary>
 public sealed record PadButton(ActionKind Action, string Argument = "", string Label = "")
 {
+    /// <summary>A hidden button is not shown and does nothing.</summary>
+    public bool Hidden { get; init; }
+
     [JsonIgnore]
     public string Caption =>
         Label.Length > 0 ? Label
         : Action == ActionKind.Shortcut && Argument.Length > 0 ? Argument
-        : string.Concat(Action.ToString().Select((c, i) => i > 0 && char.IsUpper(c) ? $" {char.ToLower(c)}" : $"{c}"));
+        : NameOf(Action);
+
+    public static string NameOf(ActionKind action) => action switch
+    {
+        ActionKind.PlayPause => "Play or pause",
+        ActionKind.Open => "Open app or link",
+        ActionKind.Shortcut => "Keyboard shortcut",
+        _ => string.Concat(action.ToString().Select((c, i) => i > 0 && char.IsUpper(c) ? $" {char.ToLower(c)}" : $"{c}")),
+    };
 }
 
 /// <summary>Apps lists the process names the buttons apply to.</summary>
 public sealed record Layout(string Id, string Name, IReadOnlyList<string> Apps, IReadOnlyList<PadButton> Buttons)
 {
     public const int ButtonCount = 3;
+
+    /// <summary>When false the hold key stays a normal key while one of these apps is in front.</summary>
+    public bool Enabled { get; init; } = true;
+
+    /// <summary>Added by the user, so it can be removed.</summary>
+    [JsonIgnore]
+    public bool IsCustom => Id.StartsWith("app:", StringComparison.Ordinal);
 }
 
 public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout> Layouts)
 {
+    /// <summary>The master switch.</summary>
+    public bool Enabled { get; init; } = true;
     public SliderRole Left { get; init; } = SliderRole.Brightness;
     public SliderRole Right { get; init; } = SliderRole.Volume;
     public int HoldKey { get; init; } = Keys.RightCtrl;
@@ -78,6 +98,8 @@ public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout
     public Config AddApp(string app) => LayoutFor(app).Id != DefaultId
         ? this
         : With(new Layout("app:" + app.ToLowerInvariant(), app, [app], LayoutFor(null).Buttons));
+
+    public Config Remove(string id) => this with { Layouts = [.. Layouts.Where(l => l.Id != id || !l.IsCustom)] };
 
     public string ToJson() => JsonSerializer.Serialize(this, Json);
 

@@ -16,7 +16,7 @@ public sealed class PadView : Canvas
     private static readonly Brush Back = new SolidColorBrush(Color.FromRgb(30, 34, 40));
     private static readonly Brush Zone = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255));
 
-    public void Draw(Engine engine, Config config, bool minimal)
+    public void Draw(Engine engine, Config config, bool minimal, Layout? preview = null)
     {
         Children.Clear();
         Background = Back;
@@ -32,11 +32,12 @@ public sealed class PadView : Canvas
             Strip(engine.Role(config.Bottom), side, Height - bottom, Width - 2 * side, bottom);
         }
 
-        var layout = engine.Layout;
+        var layout = preview ?? engine.Layout;
         var width = Width / layout.Buttons.Count;
         var height = minimal ? Height : Height * ButtonRow.Height;
         for (var i = 0; i < layout.Buttons.Count; i++)
-            Label(layout.Buttons[i].Caption, i * width, 0, width, height, Brushes.SlateGray, 18);
+            if (!layout.Buttons[i].Hidden)
+                Label(layout.Buttons[i].Caption, i * width, 0, width, height, Brushes.SlateGray, 18);
 
         if (minimal) return;
         foreach (var contact in engine.Contacts)

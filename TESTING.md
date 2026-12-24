@@ -47,6 +47,13 @@ Tick "Always use the on-screen mouse pad" (or use a PC with no precision touchpa
 3. Tray, Pause: hold key is normal. Unpause.
 4. Start PadKey twice: the second start only opens settings.
 
+## 7b. Settings app and switches
+1. The switch at the top of the sidebar turns PadKey off and on. The tray menu item stays in step.
+2. Apps: turn "PadKey in these apps" off for browsers. In a browser the hold key is a normal key.
+3. Turn one button off: it vanishes from the pad and tapping there does nothing.
+4. Add an app, then remove it.
+5. Check the window in Windows light and dark mode (restart PadKey after switching).
+
 ## 8. Install on a second PC
 1. Run the installer on another PC, ideally another laptop brand, and Windows 10.
 2. Repeat sections 2 to 4. On a desktop with a mouse, section 6.

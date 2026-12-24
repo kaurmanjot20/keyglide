@@ -9,7 +9,7 @@ namespace PadKey.App;
 public sealed class SetupWindow : Window
 {
     private readonly Engine _engine;
-    private readonly TextBlock _test = new() { FontSize = 16, Margin = new Thickness(0, 4, 0, 0) };
+    private readonly TextBlock _test = new() { FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
     private bool _opened;
 
     public SetupWindow(Engine engine, SettingsStore store)
@@ -21,7 +21,8 @@ public sealed class SetupWindow : Window
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
-        var finish = new Button { Content = "Finish", Padding = new Thickness(24, 6, 24, 6), Margin = new Thickness(0, 20, 0, 0), HorizontalAlignment = HorizontalAlignment.Right };
+        Theme.Apply(this);
+        var finish = new Button { Content = "Finish", Padding = new Thickness(24, 6, 24, 6), HorizontalAlignment = HorizontalAlignment.Right, IsDefault = true };
         finish.Click += (_, _) =>
         {
             store.Update(store.Config with { SetupDone = true });
@@ -30,18 +31,17 @@ public sealed class SetupWindow : Window
 
         Content = new StackPanel
         {
-            Margin = new Thickness(20),
+            Margin = new Thickness(24),
             Children =
             {
-                Heading("1. Choose the key you hold"),
-                new KeyPicker(engine, store),
-                Heading("2. Try it"),
-                new TextBlock { Text = "Hold the key for a moment. The pad should appear.", TextWrapping = TextWrapping.Wrap },
-                _test,
-                Heading("3. Options"),
-                Ui.StartWithWindows(),
-                Ui.Choice("Overlay", store.Config.Overlay, value => store.Update(store.Config with { Overlay = value })),
-                new TextBlock { Text = "PadKey keeps running in the tray, near the clock.", Margin = new Thickness(0, 14, 0, 0), TextWrapping = TextWrapping.Wrap },
+                Theme.Text("Set up PadKey", "Title"),
+                Theme.Card(
+                    Theme.Row("Hold key", new KeyPicker(engine, store), "Hold it to turn the touchpad into the pad."),
+                    Theme.Row("Try it: hold the key", _test)),
+                Theme.Card(
+                    Theme.Row("Start with Windows", Ui.StartWithWindows()),
+                    Theme.Row("Pad on screen", Ui.Choice(store.Config.Overlay, value => store.Update(store.Config with { Overlay = value })))),
+                Theme.Text("PadKey keeps running near the clock.", "Caption"),
                 finish,
             },
         };
@@ -50,8 +50,6 @@ public sealed class SetupWindow : Window
         Closed += (_, _) => _engine.Updated -= ShowTest;
         ShowTest();
     }
-
-    private static TextBlock Heading(string text) => new() { Text = text, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 14, 0, 6) };
 
     private void ShowTest()
     {

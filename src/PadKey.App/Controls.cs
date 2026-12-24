@@ -9,7 +9,7 @@ namespace PadKey.App;
 /// <summary>Shows the hold key and lets the user press a new one.</summary>
 public sealed class KeyPicker : StackPanel
 {
-    private readonly Button _button = new() { Padding = new Thickness(12, 4, 12, 4) };
+    private readonly Button _button = new() { MinWidth = 150 };
     private readonly Engine _engine;
     private readonly SettingsStore _store;
     private bool _picking;
@@ -18,7 +18,6 @@ public sealed class KeyPicker : StackPanel
     {
         (_engine, _store) = (engine, store);
         Orientation = Orientation.Horizontal;
-        Children.Add(new TextBlock { Text = "Hold key: ", VerticalAlignment = VerticalAlignment.Center });
         Children.Add(_button);
         ShowKey();
 
@@ -53,30 +52,18 @@ public sealed class KeyPicker : StackPanel
         Keys.RightCtrl => "Right Ctrl",
         0x5B => "Left Windows",
         0x5C => "Right Windows",
-        var key => KeyInterop.KeyFromVirtualKey(key).ToString(),
-    } + "  (change)";
+        var key => PadKey.Windows.Keyboard.CharOf(key) is { } c ? $"{c}  key" : KeyInterop.KeyFromVirtualKey(key).ToString(),
+    };
 }
 
 public static class Ui
 {
-    public static CheckBox Check(string text, bool value, Action<bool> changed)
+    public static ComboBox Choice<T>(T value, Action<T> changed) where T : struct, Enum
     {
-        var box = new CheckBox { Content = text, IsChecked = value, Margin = new Thickness(0, 10, 0, 0) };
-        box.Click += (_, _) => changed(box.IsChecked == true);
+        var box = new ComboBox { Width = 150, ItemsSource = Enum.GetValues<T>(), SelectedItem = value };
+        box.SelectionChanged += (_, _) => changed((T)box.SelectedItem);
         return box;
     }
 
-    public static StackPanel Choice<T>(string text, T value, Action<T> changed) where T : struct, Enum
-    {
-        var box = new ComboBox { Width = 160, ItemsSource = Enum.GetValues<T>(), SelectedItem = value };
-        box.SelectionChanged += (_, _) => changed((T)box.SelectedItem);
-        return new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Margin = new Thickness(0, 10, 0, 0),
-            Children = { new TextBlock { Text = text, Width = 110, VerticalAlignment = VerticalAlignment.Center }, box },
-        };
-    }
-
-    public static CheckBox StartWithWindows() => Check("Start PadKey with Windows", Autostart.Enabled, on => Autostart.Enabled = on);
+    public static CheckBox StartWithWindows() => Theme.Switch("Start with Windows", Autostart.Enabled, on => Autostart.Enabled = on);
 }

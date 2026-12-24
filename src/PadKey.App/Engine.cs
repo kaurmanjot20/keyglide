@@ -24,7 +24,7 @@ public sealed class Engine : IDisposable
     private HwndSource? _window;
     private string? _seen;
     private double? _brightness; // level being adjusted
-    private bool _readingLevel, _hasBrightness, _userPaused, _capturing;
+    private bool _readingLevel, _hasBrightness, _capturing;
 
     public IReadOnlyList<Contact> Contacts { get; private set; } = [];
     public double Aspect { get; private set; } = 1.6;
@@ -50,12 +50,6 @@ public sealed class Engine : IDisposable
         _store = store;
         _overlay.Clicked += OnOverlayClick;
         _overlay.Wheel += OnOverlayWheel;
-    }
-
-    public bool Paused
-    {
-        get => _userPaused;
-        set { _userPaused = value; ApplyPause(); }
     }
 
     /// <summary>Set while a new hold key is being picked, so that the key reaches the window.</summary>
@@ -116,6 +110,7 @@ public sealed class Engine : IDisposable
         _sliders.LeftEnabled = Role(config.Left) != SliderRole.Off;
         _sliders.RightEnabled = Role(config.Right) != SliderRole.Off;
         _sliders.BottomEnabled = Role(config.Bottom) != SliderRole.Off;
+        ApplyPause();
         ShowOverlay();
         Updated?.Invoke();
     }
@@ -123,7 +118,8 @@ public sealed class Engine : IDisposable
     private void ApplyPause()
     {
         if (_hook is not null)
-            _hook.Paused = _capturing || _userPaused || (_store.Config.PauseInFullScreen && FullScreen.Active());
+            _hook.Paused = _capturing || !_store.Config.Enabled || !Layout.Enabled
+                || (_store.Config.PauseInFullScreen && FullScreen.Active());
     }
 
     private void OnDevicesChanged()
@@ -195,6 +191,7 @@ public sealed class Engine : IDisposable
     {
         if (app == _ownName || app == App) return;
         App = app;
+        ApplyPause();
         AppChanged?.Invoke(app);
         Updated?.Invoke();
     }
@@ -202,6 +199,7 @@ public sealed class Engine : IDisposable
     private void Press(int index)
     {
         var button = Layout.Buttons[index];
+        if (button.Hidden) return;
         // Outside the input message: opening an app or sleeping can pump messages.
         _overlay.Dispatcher.BeginInvoke(() =>
         {
