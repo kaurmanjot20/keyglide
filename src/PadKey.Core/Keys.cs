@@ -18,6 +18,17 @@ public static class Keys
         ["PageUp"] = 0x21, ["PageDown"] = 0x22,
         ["Left"] = 0x25, ["Up"] = 0x26, ["Right"] = 0x27, ["Down"] = 0x28,
         ["PrintScreen"] = 0x2C, ["Plus"] = 0xBB, ["Comma"] = 0xBC, ["Minus"] = 0xBD, ["Period"] = 0xBE,
+        // Punctuation by its place on a US keyboard.
+        ["Semicolon"] = 0xBA, ["Slash"] = 0xBF, ["Backtick"] = 0xC0, ["LeftBracket"] = 0xDB,
+        ["Backslash"] = 0xDC, ["RightBracket"] = 0xDD, ["Quote"] = 0xDE,
+    };
+
+    /// <summary>The name that <see cref="Parse"/> understands for a key, or null.</summary>
+    public static string? NameOf(int key) => key switch
+    {
+        >= '0' and <= '9' or >= 'A' and <= 'Z' => ((char)key).ToString(),
+        >= 0x70 and <= 0x87 => $"F{key - 0x70 + 1}",
+        _ => Named.FirstOrDefault(n => n.Value == key).Key,
     };
 
     /// <summary>Returns the keys in the order to press them, or null if the text is not understood.</summary>

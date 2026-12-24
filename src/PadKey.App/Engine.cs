@@ -71,6 +71,16 @@ public sealed class Engine : IDisposable
         set { _capturing = value; ApplyPause(); }
     }
 
+    /// <summary>Asks for a shortcut to be pressed. An empty result means Esc. False if there is no hook.</summary>
+    public bool RecordShortcut(Action<string> recorded)
+    {
+        if (_hook is null) return false;
+        _hook.Record(text => _overlay.Dispatcher.BeginInvoke(() => recorded(text)));
+        return true;
+    }
+
+    public void StopRecording() => _hook?.Record(null);
+
     public void Start()
     {
         _hasBrightness = Brightness.Get() is not null;

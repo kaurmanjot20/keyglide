@@ -127,7 +127,7 @@ public sealed class ShapesPage : StackPanel
     private Border CardFor(string id)
     {
         var shape = Find(id);
-        var action = new ActionPicker(shape.Action, value => Replace(Find(id) with { Action = value }));
+        var action = new ActionPicker(_engine, shape.Action, value => Replace(Find(id) with { Action = value }));
 
         var scopes = new Dictionary<string, string> { [""] = "Works in all apps" };
         // Say "only": this is where the shape works, not what it opens.

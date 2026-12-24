@@ -36,6 +36,7 @@ public static class Theme
     public static void Apply(Window window)
     {
         window.SetResourceReference(FrameworkElement.StyleProperty, "Window");
+        window.Deactivated += (_, _) => Keyboard.ClearFocus();
         // Controls handle their own clicks, so what arrives here is a click on empty space.
         window.MouseDown += (_, _) =>
         {

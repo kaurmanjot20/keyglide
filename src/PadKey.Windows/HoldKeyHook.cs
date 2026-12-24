@@ -75,6 +75,21 @@ public sealed class HoldKeyHook : IDisposable
         }
     }
 
+    private ShortcutRecorder? _recorder;
+    private Action<string>? _recorded;
+
+    /// <summary>Until a shortcut is complete, every key goes to the recorder and not to Windows.
+    /// The callback runs on the hook thread. Pass null to stop.</summary>
+    public void Record(Action<string>? recorded)
+    {
+        lock (_gate)
+        {
+            Reset();
+            _recorded = recorded;
+            _recorder = recorded is null ? null : new ShortcutRecorder();
+        }
+    }
+
     /// <summary>Screen area of the clickable on-screen pad in physical pixels, or null.</summary>
     public (int Left, int Top, int Right, int Bottom)? PadBounds
     {
@@ -149,8 +164,19 @@ public sealed class HoldKeyHook : IDisposable
     {
         lock (_gate)
         {
-            if (_paused) return false;
             var down = (key.Flags & Native.LlkhfUp) == 0;
+            if (_recorder is { } recorder)
+            {
+                var (swallow, result) = recorder.Key((int)key.VirtualKey, down);
+                if (result is not null)
+                {
+                    var done = _recorded;
+                    (_recorder, _recorded) = (null, null);
+                    done?.Invoke(result);
+                }
+                return swallow;
+            }
+            if (_paused) return false;
             var isHold = key.VirtualKey == _holdKey;
             if (isHold && down) _holdEvent = key;
             if (isHold && !down) _injectedHoldDown = false;

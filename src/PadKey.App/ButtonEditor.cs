@@ -103,7 +103,7 @@ public sealed class ButtonEditor : StackPanel
             buttons[index] = edit(buttons[index]);
             Save(Selected with { Buttons = buttons });
         }
-        var picker = new ActionPicker(button, value => Change(b => value with { Hidden = b.Hidden }));
+        var picker = new ActionPicker(_engine, button, value => Change(b => value with { Hidden = b.Hidden }));
         picker.Choice.Margin = new Thickness(0, 0, 12, 0);
 
         var controls = new StackPanel

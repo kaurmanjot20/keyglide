@@ -88,6 +88,11 @@ Then draw a line and a scribble: both must say "Not recognised".
 2. Repeat with Spotify and Brave.
 3. Clear the choice by typing a link; the link opens instead.
 
+## 7i. Recording shortcuts
+1. A shape, Keyboard shortcut, Record shortcut, press Ctrl+Shift+Esc: the button shows it, Task Manager does not open.
+2. Record Win+D and Alt+Tab the same way; neither acts while recording.
+3. Record again and press Esc: nothing changes. Record, then click elsewhere: the keyboard works normally.
+
 ## 8. Install on a second PC
 1. Run the installer on another PC, ideally another laptop brand, and Windows 10.
 2. Repeat sections 2 to 4. On a desktop with a mouse, section 6.
