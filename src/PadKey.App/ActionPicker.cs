@@ -1,52 +1,78 @@
 using System.Windows;
 using System.Windows.Controls;
 using PadKey.Core;
+using PadKey.Windows;
 
 namespace PadKey.App;
 
-/// <summary>A choice of action and, for those that need it, a box for the app, shortcut or text.</summary>
+/// <summary>A choice of action and, for those that need it, a box for the link, shortcut or text,
+/// and a button to select an app.</summary>
 public sealed class ActionPicker
 {
+    private readonly TextBox _text = new();
+    private readonly Button _app = new() { Margin = new Thickness(0, 0, 8, 0) };
+    private PadButton _value;
+    private bool _showing;
+
     public ComboBox Choice { get; }
-    public TextBox Argument { get; }
+    /// <summary>Goes under the choice. Hidden for actions that need nothing more.</summary>
+    public DockPanel Argument { get; } = new() { Margin = new Thickness(0, 8, 0, 0) };
 
     public ActionPicker(PadButton initial, Action<PadButton> changed)
     {
-        var value = initial;
+        _value = initial;
         Choice = new ComboBox
         {
             Width = 180,
             ItemsSource = Enum.GetValues<ActionKind>().ToDictionary(k => k, PadButton.NameOf),
             SelectedValuePath = "Key", DisplayMemberPath = "Value", SelectedValue = initial.Action,
         };
-        Argument = new TextBox { Text = initial.Argument, Margin = new Thickness(0, 8, 0, 0) };
-        ShowArgument(initial.Action);
+        DockPanel.SetDock(_app, Dock.Left);
+        Argument.Children.Add(_app);
+        Argument.Children.Add(_text);
+        Show();
 
         Choice.SelectionChanged += (_, _) =>
         {
-            var kind = (ActionKind)Choice.SelectedValue;
-            value = new PadButton(kind) { Hidden = value.Hidden };
-            changed(value);
-            Argument.Text = "";
-            ShowArgument(kind);
+            _value = new PadButton((ActionKind)Choice.SelectedValue) { Hidden = _value.Hidden };
+            changed(_value);
+            Show();
         };
-        // A typed argument replaces any built-in label, which would no longer describe it.
-        Argument.TextChanged += (_, _) =>
+        // A typed argument replaces a selected app or built-in label, which would no longer describe it.
+        _text.TextChanged += (_, _) =>
         {
-            if (Argument.Text == value.Argument) return;
-            value = value with { Argument = Argument.Text, Label = "" };
-            changed(value);
+            if (_showing) return;
+            _value = _value with { Argument = _text.Text, Label = "" };
+            changed(_value);
+            ShowApp();
+        };
+        _app.Click += (_, _) =>
+        {
+            if (AppPicker.Select(Window.GetWindow(_app)) is not { } app) return;
+            _value = _value with { Argument = app.Argument, Label = app.Name };
+            changed(_value);
+            Show();
         };
     }
 
-    private void ShowArgument(ActionKind kind)
+    private bool IsApp => _value.Argument.StartsWith(InstalledApps.Prefix, StringComparison.OrdinalIgnoreCase);
+
+    private void ShowApp() => _app.Content = IsApp ? $"App: {_value.Label}" : "Select app";
+
+    private void Show()
     {
-        Argument.Visibility = kind is ActionKind.Open or ActionKind.Shortcut or ActionKind.TypeText ? Visibility.Visible : Visibility.Collapsed;
-        Argument.ToolTip = kind switch
+        var kind = _value.Action;
+        _showing = true;
+        _text.Text = IsApp ? "" : _value.Argument;
+        _showing = false;
+        _text.Tag = kind switch
         {
-            ActionKind.Open => "App, file or web address",
-            ActionKind.Shortcut => "For example Ctrl+Shift+Esc",
-            _ => "Text to type",
+            ActionKind.Open => "Or paste or type a link, for example https://youtube.com",
+            ActionKind.Shortcut => "Type a shortcut, for example Ctrl+Shift+Esc",
+            _ => "Type the text to insert",
         };
+        _app.Visibility = kind == ActionKind.Open ? Visibility.Visible : Visibility.Collapsed;
+        ShowApp();
+        Argument.Visibility = kind is ActionKind.Open or ActionKind.Shortcut or ActionKind.TypeText ? Visibility.Visible : Visibility.Collapsed;
     }
 }

@@ -35,7 +35,8 @@ public static class Actions
     {
         try
         {
-            Start(target);
+            if (InstalledApps.Command(target) is { } app) Start(app.File, app.Arguments);
+            else Start(target);
             return null;
         }
         catch (Win32Exception e)
@@ -55,7 +56,8 @@ public static class Actions
             catch (Win32Exception second) { return $"Could not open: {second.Message}"; }
         }
 
-        static void Start(string file) => Process.Start(new ProcessStartInfo(file) { UseShellExecute = true })?.Dispose();
+        static void Start(string file, string arguments = "") =>
+            Process.Start(new ProcessStartInfo(file, arguments) { UseShellExecute = true })?.Dispose();
     }
 
     // ponytail: shortcuts only. Store apps have none; list shell:AppsFolder if one is ever needed.

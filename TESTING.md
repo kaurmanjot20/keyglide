@@ -83,6 +83,11 @@ Then draw a line and a scribble: both must say "Not recognised".
 1. A shape with Open `Spotify` starts Spotify, although Windows does not find it by name alone.
 2. A shape set to "Works in all apps" works in front of any app; "Only in ..." works only there.
 
+## 7h. Selecting apps
+1. A shape, Open app or link, Select app: search, choose Calculator. The pad shows its name and it opens.
+2. Repeat with Spotify and Brave.
+3. Clear the choice by typing a link; the link opens instead.
+
 ## 8. Install on a second PC
 1. Run the installer on another PC, ideally another laptop brand, and Windows 10.
 2. Repeat sections 2 to 4. On a desktop with a mouse, section 6.
