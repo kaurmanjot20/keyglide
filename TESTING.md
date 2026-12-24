@@ -1,0 +1,55 @@
+# Manual tests
+
+Hold key below means Right Ctrl unless you chose another. Close any running PadKey first (tray icon, Exit).
+
+## 1. Install and first run
+1. Run `dist\PadKey-1.0.0-setup.exe`. SmartScreen may warn: More info, Run anyway.
+2. PadKey starts and shows setup (only if setup was never finished).
+3. Choose the hold key, hold it: the pad appears and setup says "Pad is open". Finish.
+4. A tray icon stays near the clock. Double-click opens settings.
+
+## 2. Hold key
+1. Hold it: pad appears. Release: pad goes.
+2. While held, one finger moves: cursor frozen, taps and clicks do nothing.
+3. Ctrl+C, Ctrl+V, Ctrl+A and Ctrl+click with the hold key still work.
+4. Hold it, press Win+L, unlock, type: no stuck Ctrl. Repeat with sleep and wake.
+5. With Left Windows as hold key: a tap opens Start, a long hold does not, Win+E, Win+D and Win+L work.
+
+## 3. Sliders
+1. Left edge: brightness, with the Windows popup.
+2. Right edge: volume, with the Windows popup.
+3. A finger that starts in the middle, or swipes inward from an edge, changes nothing.
+4. Settings, General: set the bottom slider to Seek (try over a video), then Scroll. Set a side slider to Off.
+
+## 4. Buttons and apps
+1. In a browser: previous tab, new tab, next tab.
+2. VS Code: go to file, save, commands. Word or Excel: undo, save, redo. Notepad: copy, paste, undo.
+3. Desktop or a music app: previous, play/pause, next.
+4. Settings, Buttons: change a button, exit, restart: it stays. Try "Give <app> its own buttons".
+5. Try Lock, Sleep, Screenshot, Task view, Show desktop, Open, Shortcut and Type text.
+6. Sliding from a top corner moves the slider and does not press the button.
+
+## 5. Overlay
+1. Typing continues in the app while the pad shows (it never takes focus).
+2. Settings, General, Overlay: Full, Minimal, Off.
+3. Second monitor with different scaling: click a window there, hold the key. The pad appears on that
+   monitor, sharp and fully visible.
+
+## 6. Mouse mode
+Tick "Always use the on-screen mouse pad" (or use a PC with no precision touchpad).
+1. Hold the key, click each button: the action happens in the app behind.
+2. Scroll the wheel over each slider strip.
+3. Hold the key and Ctrl+click outside the pad: works as normal.
+
+## 7. Settings, tray, full screen
+1. Tick "Start PadKey with Windows", restart the PC: PadKey is in the tray and settings are unchanged.
+2. Full-screen video or game: the hold key behaves as a normal key. Leave full screen: pad works again.
+3. Tray, Pause: hold key is normal. Unpause.
+4. Start PadKey twice: the second start only opens settings.
+
+## 8. Install on a second PC
+1. Run the installer on another PC, ideally another laptop brand, and Windows 10.
+2. Repeat sections 2 to 4. On a desktop with a mouse, section 6.
+3. Uninstall from Windows Settings, Apps: Start menu entry, folder and startup entry are gone.
+   Settings remain in `%APPDATA%\PadKey`.
+4. Run an antivirus scan on the installer before sharing it.
