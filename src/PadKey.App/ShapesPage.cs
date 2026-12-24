@@ -169,9 +169,9 @@ public sealed class ShapesPage : StackPanel
         Point Place(PadPoint p) => new((p.X - left - w / 2) * scale + width / 2, (p.Y - top - h / 2) * scale + height / 2);
 
         var line = new Polyline { StrokeThickness = 2.5, StrokeLineJoin = PenLineJoin.Round, Points = [.. drawing.Select(Place)] };
-        line.SetResourceReference(Shape_.StrokeProperty, "AccentBrush");
+        line.SetResourceReference(Shape_.StrokeProperty, "AccentFillColorDefaultBrush");
         var start = new Ellipse { Width = 7, Height = 7 };
-        start.SetResourceReference(Shape_.FillProperty, "AccentBrush");
+        start.SetResourceReference(Shape_.FillProperty, "AccentFillColorDefaultBrush");
         var first = Place(drawing[0]);
         Canvas.SetLeft(start, first.X - 3.5);
         Canvas.SetTop(start, first.Y - 3.5);

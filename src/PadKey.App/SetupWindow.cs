@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using PadKey.Core;
 
 namespace PadKey.App;
@@ -23,6 +22,7 @@ public sealed class SetupWindow : Window
 
         Theme.Apply(this);
         var finish = new Button { Content = "Finish", Padding = new Thickness(24, 6, 24, 6), HorizontalAlignment = HorizontalAlignment.Right, IsDefault = true };
+        finish.SetResourceReference(StyleProperty, "AccentButtonStyle");
         finish.Click += (_, _) =>
         {
             store.Update(store.Config with { SetupDone = true });
@@ -55,6 +55,6 @@ public sealed class SetupWindow : Window
     {
         _opened |= _engine.State == HoldState.Open;
         _test.Text = _engine.State == HoldState.Open ? "Pad is open" : _opened ? "It works" : "Waiting for the key...";
-        _test.Foreground = _opened ? Brushes.Green : Brushes.Gray;
+        _test.SetResourceReference(TextBlock.ForegroundProperty, _opened ? "SystemFillColorSuccessBrush" : "TextFillColorSecondaryBrush");
     }
 }

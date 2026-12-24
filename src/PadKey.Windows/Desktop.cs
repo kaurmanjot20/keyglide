@@ -77,12 +77,6 @@ public static class SystemTheme
     /// <summary>True when Windows apps are set to dark mode.</summary>
     public static bool IsDark => Registry.GetValue(
         @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1) is 0;
-
-    public static void SetTitleBar(nint window, bool dark)
-    {
-        var value = dark ? 1 : 0;
-        Native.DwmSetWindowAttribute(window, 20 /* immersive dark mode */, ref value, sizeof(int));
-    }
 }
 
 public static class KeyNames

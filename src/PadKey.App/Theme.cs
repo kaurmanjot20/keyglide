@@ -1,41 +1,27 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
-using System.Windows.Interop;
-using System.Windows.Media;
-using PadKey.Windows;
 
 namespace PadKey.App;
 
-/// <summary>Look of the settings and setup windows. Follows the Windows light or dark app mode,
-/// read when PadKey starts.</summary>
+/// <summary>Look of the settings and setup windows: the Windows theme, which follows light or dark
+/// mode and the accent colour.</summary>
 public static class Theme
 {
-    private static readonly bool Dark = SystemTheme.IsDark;
-
     public static void Load(Application app)
     {
-        var theme = (ResourceDictionary)Application.LoadComponent(new Uri("/PadKey;component/Theme.xaml", UriKind.Relative));
-        void Colour(string name, string light, string dark) =>
-            theme[name + "Brush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(Dark ? dark : light));
-
-        Colour("Page", "#F5F5F7", "#1E1E20");
-        Colour("Sidebar", "#EBEBEF", "#28282B");
-        Colour("Card", "#FFFFFF", "#2C2C2F");
-        Colour("Control", "#FFFFFF", "#3A3A3E");
-        Colour("Line", "#E0E0E5", "#43434A");
-        Colour("Text", "#1D1D1F", "#F5F5F7");
-        Colour("Secondary", "#6E6E73", "#A1A1A8");
-        Colour("Hover", "#E0E0E5", "#38383C");
-        Colour("Track", "#D1D1D6", "#55555B");
-        Colour("Accent", "#0A6CFF", "#0A84FF");
-        Colour("On", "#34C759", "#30D158");
-        app.Resources = theme;
+#pragma warning disable WPF0001 // ThemeMode is marked experimental in .NET 10
+        app.ThemeMode = ThemeMode.System;
+#pragma warning restore WPF0001
+        app.Resources.MergedDictionaries.Add(
+            (ResourceDictionary)Application.LoadComponent(new Uri("/PadKey;component/Theme.xaml", UriKind.Relative)));
     }
 
     public static void Apply(Window window)
     {
-        window.SetResourceReference(FrameworkElement.StyleProperty, "Window");
+        window.SetResourceReference(FrameworkElement.StyleProperty, typeof(Window));
+        window.UseLayoutRounding = true;
         window.Deactivated += (_, _) => Keyboard.ClearFocus();
         // Controls handle their own clicks, so what arrives here is a click on empty space.
         window.MouseDown += (_, _) =>
@@ -43,7 +29,23 @@ public static class Theme
             FocusManager.SetFocusedElement(window, window);
             Keyboard.Focus(window);
         };
-        window.SourceInitialized += (_, _) => SystemTheme.SetTitleBar(new WindowInteropHelper(window).Handle, Dark);
+    }
+
+    /// <summary>A text box that shows its Tag as a hint while it is empty.</summary>
+    public static Grid Hinted(TextBox box)
+    {
+        var hint = Text("", "Caption");
+        hint.FontSize = 14;
+        hint.TextWrapping = TextWrapping.NoWrap;
+        hint.TextTrimming = TextTrimming.CharacterEllipsis;
+        hint.VerticalAlignment = VerticalAlignment.Center;
+        hint.Margin = new Thickness(12, 0, 36, 0);
+        hint.IsHitTestVisible = false;
+        hint.SetBinding(TextBlock.TextProperty, new Binding(nameof(box.Tag)) { Source = box });
+        void Show() => hint.Visibility = box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        box.TextChanged += (_, _) => Show();
+        Show();
+        return new Grid { Children = { box, hint } };
     }
 
     public static TextBlock Text(string text, string? style = null)
@@ -59,8 +61,8 @@ public static class Theme
         var stack = new StackPanel();
         foreach (var row in rows)
         {
-            var line = new Border { Child = row, Padding = new Thickness(0, 10, 0, 10) };
-            line.SetResourceReference(Border.BorderBrushProperty, "LineBrush");
+            var line = new Border { Child = row, Padding = new Thickness(0, 12, 0, 12) };
+            line.SetResourceReference(Border.BorderBrushProperty, "DividerStrokeColorDefaultBrush");
             if (stack.Children.Count > 0) line.BorderThickness = new Thickness(0, 1, 0, 0);
             stack.Children.Add(line);
         }

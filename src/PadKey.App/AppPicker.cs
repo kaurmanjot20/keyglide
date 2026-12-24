@@ -8,7 +8,7 @@ namespace PadKey.App;
 /// <summary>A searchable list of the installed apps.</summary>
 public sealed class AppPicker : Window
 {
-    private readonly TextBox _search = new() { Tag = "Search apps", Margin = new Thickness(0, 0, 0, 10) };
+    private readonly TextBox _search = new() { Tag = "Search apps", VerticalContentAlignment = VerticalAlignment.Center };
     private readonly ListBox _list = new() { Background = null, BorderThickness = new Thickness(0), DisplayMemberPath = "Name" };
     private readonly List<App> _apps;
 
@@ -34,9 +34,11 @@ public sealed class AppPicker : Window
         Loaded += (_, _) => _search.Focus();
 
         var panel = new DockPanel { Margin = new Thickness(16) };
-        DockPanel.SetDock(_search, Dock.Top);
+        var search = Theme.Hinted(_search);
+        search.Margin = new Thickness(0, 0, 0, 10);
+        DockPanel.SetDock(search, Dock.Top);
         DockPanel.SetDock(open, Dock.Bottom);
-        panel.Children.Add(_search);
+        panel.Children.Add(search);
         panel.Children.Add(open);
         panel.Children.Add(_list);
         Content = panel;

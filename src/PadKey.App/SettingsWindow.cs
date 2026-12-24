@@ -7,13 +7,13 @@ namespace PadKey.App;
 /// <summary>Sidebar with the master switch, and one page at a time. Closing it leaves PadKey running.</summary>
 public sealed class SettingsWindow : Window
 {
-    private readonly ContentControl _page = new() { Margin = new Thickness(28, 24, 28, 24), Focusable = false };
-    private readonly StackPanel _nav = new() { Margin = new Thickness(0, 16, 0, 0) };
+    private readonly ContentControl _page = new() { Margin = new Thickness(32, 24, 8, 16), Focusable = false };
+    private readonly StackPanel _nav = new() { Margin = new Thickness(0, 20, 0, 0) };
 
     public SettingsWindow(Engine engine, SettingsStore store)
     {
         Title = "PadKey";
-        Width = 820;
+        Width = 860;
         Height = 640;
         MinWidth = 720;
         MinHeight = 520;
@@ -49,21 +49,25 @@ public sealed class SettingsWindow : Window
             Theme.Text("PadKey does not work while an app running as administrator is in front.", "Caption"),
             problem);
 
-        AddPage("Apps", editor, selected: true);
-        AddPage("Shapes", shapes);
-        AddPage("Controls", controls);
-        AddPage("General", general);
-        AddPage("Try it", test, scrolls: false);
+        AddPage("Apps", "\uE71D", editor, selected: true);
+        AddPage("Shapes", "\uE70F", shapes);
+        AddPage("Controls", "\uE9E9", controls);
+        AddPage("General", "\uE713", general);
+        AddPage("Try it", "\uE768", test, scrolls: false);
 
+        head.Margin = new Thickness(12, 0, 4, 0);
         var sidebar = new Border
         {
-            Width = 200,
-            Padding = new Thickness(12, 18, 12, 12),
+            Width = 220,
+            Padding = new Thickness(8, 16, 8, 8),
             Child = new StackPanel { Children = { head, _nav } },
         };
-        sidebar.SetResourceReference(Border.BackgroundProperty, "SidebarBrush");
         DockPanel.SetDock(sidebar, Dock.Left);
-        Content = new DockPanel { Children = { sidebar, _page } };
+        // The content sits on its own layer over the window backdrop, as in Windows Settings.
+        var content = new Border { Child = _page, CornerRadius = new CornerRadius(8, 0, 0, 0), BorderThickness = new Thickness(1, 1, 0, 0) };
+        content.SetResourceReference(Border.BackgroundProperty, "LayerFillColorDefaultBrush");
+        content.SetResourceReference(Border.BorderBrushProperty, "CardStrokeColorDefaultBrush");
+        Content = new DockPanel { Children = { sidebar, content } };
 
         void OnChanged()
         {
@@ -95,12 +99,20 @@ public sealed class SettingsWindow : Window
         return page;
     }
 
-    private void AddPage(string name, FrameworkElement content, bool selected = false, bool scrolls = true)
+    private void AddPage(string name, string glyph, FrameworkElement content, bool selected = false, bool scrolls = true)
     {
         var page = scrolls
             ? new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false }
             : (FrameworkElement)content;
-        var item = new RadioButton { Content = name, GroupName = "pages" };
+        content.Margin = new Thickness(0, 0, scrolls ? 20 : 16, 0); // the scrollbar lies over the right edge
+        var icon = new TextBlock { Text = glyph, FontSize = 16, Width = 28, VerticalAlignment = VerticalAlignment.Center };
+        icon.SetResourceReference(TextBlock.FontFamilyProperty, "IconFont");
+        var item = new RadioButton
+        {
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { icon, new TextBlock { Text = name } } },
+            GroupName = "pages",
+        };
+        System.Windows.Automation.AutomationProperties.SetName(item, name);
         item.SetResourceReference(StyleProperty, "SidebarItem");
         item.Checked += (_, _) => _page.Content = page;
         _nav.Children.Add(item);

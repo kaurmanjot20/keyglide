@@ -123,7 +123,7 @@ public sealed class PadPreview : Viewbox
     public PadPreview()
     {
         Child = _pad;
-        MaxHeight = 190;
+        MaxHeight = 230;
         Margin = new Thickness(0, 0, 0, 18);
     }
 

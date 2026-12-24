@@ -10,7 +10,7 @@ namespace PadKey.App;
 /// a button to select an app or a button to record a shortcut.</summary>
 public sealed class ActionPicker
 {
-    private readonly TextBox _text = new() { Padding = new Thickness(6, 4, 34, 4) }; // room for the cross
+    private readonly TextBox _text = new() { Padding = new Thickness(10, 5, 36, 6) }; // room for the cross
     private readonly Grid _box = new();
     // A cross inside the box, to empty it in one click.
     private readonly Button _cross = new()
@@ -44,7 +44,7 @@ public sealed class ActionPicker
         Argument.Children.Add(_clear);
         DockPanel.SetDock(_record, Dock.Left);
         Argument.Children.Add(_record);
-        _box.Children.Add(_text);
+        _box.Children.Add(Theme.Hinted(_text));
         _box.Children.Add(_cross);
         Argument.Children.Add(_box);
         System.Windows.Automation.AutomationProperties.SetName(_cross, "Clear");

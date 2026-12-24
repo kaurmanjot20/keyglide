@@ -9,7 +9,7 @@ public sealed class TestView : DockPanel
 {
     private readonly Engine _engine;
     private readonly SettingsStore _store;
-    private readonly TextBlock _info = new() { TextWrapping = TextWrapping.Wrap, FontFamily = new System.Windows.Media.FontFamily("Consolas") };
+    private readonly TextBlock _info = new() { TextWrapping = TextWrapping.Wrap, LineHeight = 20 };
     private readonly TextBox _scratch = new() { Height = 48, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Text = "Type, select and copy here to test shortcuts.", Margin = new Thickness(0, 8, 0, 8) };
     private readonly PadView _pad = new();
 

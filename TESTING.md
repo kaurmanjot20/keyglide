@@ -93,6 +93,13 @@ Then draw a line and a scribble: both must say "Not recognised".
 2. Record Win+D and Alt+Tab the same way; neither acts while recording.
 3. Record again and press Esc: nothing changes. Record, then click elsewhere: the keyboard works normally.
 
+## 7j. New look
+
+1. Open settings. Check each page in dark mode, then switch Windows to light mode and look again.
+2. Change the Windows accent colour. Switches and the sidebar mark should follow it.
+3. Click every switch and list, and resize the window.
+4. Hold the key. Check the pad in Minimal and Full, then press each button and use each slider.
+
 ## 8. Install on a second PC
 1. Run the installer on another PC, ideally another laptop brand, and Windows 10.
 2. Repeat sections 2 to 4. On a desktop with a mouse, section 6.
