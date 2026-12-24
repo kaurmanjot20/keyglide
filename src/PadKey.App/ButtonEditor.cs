@@ -74,7 +74,7 @@ public sealed class ButtonEditor : StackPanel
         var layout = Selected;
         _detail.Children.Clear();
 
-        var apps = layout.Apps.Count > 0 ? string.Join(", ", layout.Apps) : "every app without its own buttons";
+        var apps = layout.Apps.Count > 0 ? string.Join(", ", layout.Apps) : "Music players, the desktop and any app not in this list";
         _detail.Children.Add(Theme.Card(Theme.Row("PadKey in these apps",
             Theme.Switch("PadKey in these apps", layout.Enabled, on => Save(Selected with { Enabled = on })), apps)));
 

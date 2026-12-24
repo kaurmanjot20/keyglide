@@ -70,7 +70,7 @@ public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout
 
     public static Config Default { get; } = new(CurrentVersion, SliderRole.Off,
     [
-        new(DefaultId, "Everything else", [],
+        new(DefaultId, "Music and other apps", [],
             [new(ActionKind.PreviousTrack), new(ActionKind.PlayPause), new(ActionKind.NextTrack)]),
         new("browser", "Web browsers", ["chrome", "msedge", "firefox", "brave", "opera"],
             [new(ActionKind.PreviousTab), new(ActionKind.NewTab), new(ActionKind.NextTab)]),
@@ -117,6 +117,7 @@ public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout
         var fallback = Default.LayoutFor(null);
         var layouts = config.Layouts.Select(l => l with
         {
+            Name = l.Id == DefaultId ? fallback.Name : l.Name, // not editable, so follow the app's wording
             Buttons = [.. Enumerable.Range(0, Layout.ButtonCount).Select(i =>
                 l.Buttons.ElementAtOrDefault(i) is { } b
                     ? b with { Argument = b.Argument ?? "", Label = b.Label ?? "" }

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using PadKey.Windows;
@@ -35,6 +36,12 @@ public static class Theme
     public static void Apply(Window window)
     {
         window.SetResourceReference(FrameworkElement.StyleProperty, "Window");
+        // Controls handle their own clicks, so what arrives here is a click on empty space.
+        window.MouseDown += (_, _) =>
+        {
+            FocusManager.SetFocusedElement(window, window);
+            Keyboard.Focus(window);
+        };
         window.SourceInitialized += (_, _) => SystemTheme.SetTitleBar(new WindowInteropHelper(window).Handle, Dark);
     }
 

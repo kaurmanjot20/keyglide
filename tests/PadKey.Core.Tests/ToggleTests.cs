@@ -38,6 +38,14 @@ public class ToggleTests
     }
 
     [Fact]
+    public void A_saved_file_gets_the_current_name_for_the_catch_all_group()
+    {
+        var old = Config.Default.With(Config.Default.LayoutFor(null) with { Name = "Everything else" });
+
+        Assert.Equal("Music and other apps", Config.Parse(old.ToJson()).LayoutFor(null).Name);
+    }
+
+    [Fact]
     public void Only_apps_the_user_added_can_be_removed()
     {
         var config = Config.Default.AddApp("Photoshop");

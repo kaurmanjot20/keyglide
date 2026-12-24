@@ -74,7 +74,7 @@ public static class SystemTheme
     }
 }
 
-public static class Keyboard
+public static class KeyNames
 {
     /// <summary>The character printed on a key in the current layout, such as ` or A, or null.</summary>
     public static char? CharOf(int virtualKey)

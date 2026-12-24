@@ -23,26 +23,38 @@ public sealed class KeyPicker : StackPanel
 
         _button.Click += (_, _) =>
         {
-            _picking = true;
-            _engine.Capturing = true;
-            _button.Content = "Press the key you want (Esc cancels)";
+            if (_picking) Stop(); // clicking again cancels
+            else Start();
         };
-        _button.PreviewKeyDown += (_, e) =>
-        {
-            if (!_picking) return;
-            e.Handled = true;
-            var key = KeyInterop.VirtualKeyFromKey(e.Key == Key.System ? e.SystemKey : e.Key);
-            if (Keys.CanHold(key)) _store.Update(_store.Config with { HoldKey = key });
-            Stop();
-        };
+        // Moving focus elsewhere, including a click on empty space, cancels too.
         _button.LostKeyboardFocus += (_, _) => Stop();
         Unloaded += (_, _) => Stop();
+    }
+
+    private void Start()
+    {
+        if (Window.GetWindow(this) is not { } window) return;
+        _picking = true;
+        _engine.Capturing = true;
+        _button.Content = "Press a key (Esc cancels)";
+        _button.Focus();
+        // Listen on the window, so that the key arrives wherever focus is.
+        window.PreviewKeyDown += Pick;
+    }
+
+    private void Pick(object sender, KeyEventArgs e)
+    {
+        e.Handled = true;
+        var key = KeyInterop.VirtualKeyFromKey(e.Key == Key.System ? e.SystemKey : e.Key);
+        if (Keys.CanHold(key)) _store.Update(_store.Config with { HoldKey = key }); // Esc is not holdable
+        Stop();
     }
 
     private void Stop()
     {
         if (!_picking) return;
         _picking = false;
+        if (Window.GetWindow(this) is { } window) window.PreviewKeyDown -= Pick;
         _engine.Capturing = false;
         ShowKey();
     }
@@ -52,7 +64,7 @@ public sealed class KeyPicker : StackPanel
         Keys.RightCtrl => "Right Ctrl",
         0x5B => "Left Windows",
         0x5C => "Right Windows",
-        var key => PadKey.Windows.Keyboard.CharOf(key) is { } c ? $"{c}  key" : KeyInterop.KeyFromVirtualKey(key).ToString(),
+        var key => PadKey.Windows.KeyNames.CharOf(key) is { } c ? $"{c}  key" : KeyInterop.KeyFromVirtualKey(key).ToString(),
     };
 }
 
