@@ -39,7 +39,7 @@ public sealed class SetupWindow : Window
                     Theme.Row("Hold key", new KeyPicker(engine, store), "Hold it to turn the touchpad into the pad."),
                     Theme.Row("Try it: hold the key", _test)),
                 Theme.Card(
-                    Theme.Row("Start with Windows", Ui.StartWithWindows()),
+                    Theme.Row("Start with Windows (startup app)", Ui.StartWithWindows()),
                     Theme.Row("Pad on screen", Ui.Choice(store.Config.Overlay, value => store.Update(store.Config with { Overlay = value })))),
                 Theme.Text("PadKey keeps running near the clock.", "Caption"),
                 finish,

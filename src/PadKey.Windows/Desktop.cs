@@ -45,17 +45,28 @@ public static class Autostart
 {
     private const string Run = @"Software\Microsoft\Windows\CurrentVersion\Run", Name = "PadKey";
 
+    // Task Manager's Startup apps leaves the Run entry and records "off" here instead.
+    private const string Approved = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+
+    public static bool SwitchedOffByWindows(byte[]? approval) => approval is [var first, ..] && (first & 1) != 0;
+
     public static bool Enabled
     {
         get
         {
             using var key = Registry.CurrentUser.OpenSubKey(Run);
-            return key?.GetValue(Name) is not null;
+            using var approved = Registry.CurrentUser.OpenSubKey(Approved);
+            return key?.GetValue(Name) is not null && !SwitchedOffByWindows(approved?.GetValue(Name) as byte[]);
         }
         set
         {
             using var key = Registry.CurrentUser.CreateSubKey(Run);
-            if (value) key.SetValue(Name, $"\"{Environment.ProcessPath}\" --tray");
+            if (value)
+            {
+                key.SetValue(Name, $"\"{Environment.ProcessPath}\" --tray");
+                using var approved = Registry.CurrentUser.OpenSubKey(Approved, writable: true);
+                approved?.DeleteValue(Name, throwOnMissingValue: false);
+            }
             else key.DeleteValue(Name, throwOnMissingValue: false);
         }
     }

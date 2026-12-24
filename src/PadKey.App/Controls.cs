@@ -77,5 +77,5 @@ public static class Ui
         return box;
     }
 
-    public static CheckBox StartWithWindows() => Theme.Switch("Start with Windows", Autostart.Enabled, on => Autostart.Enabled = on);
+    public static CheckBox StartWithWindows() => Theme.Switch("Start with Windows (startup app)", Autostart.Enabled, on => Autostart.Enabled = on);
 }

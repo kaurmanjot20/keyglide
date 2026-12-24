@@ -1,3 +1,4 @@
+using PadKey.Windows;
 using System.Windows;
 
 namespace PadKey.App;
@@ -33,7 +34,11 @@ internal static class Program
             };
 
             engine.Start();
-            if (!store.Config.SetupDone) shell.ShowSetup();
+            if (!store.Config.SetupDone)
+            {
+                Autostart.Enabled = true; // on by default for a new user; setup and settings can turn it off
+                shell.ShowSetup();
+            }
             else if (!args.Contains("--tray")) shell.ShowSettings();
         };
         app.Run();

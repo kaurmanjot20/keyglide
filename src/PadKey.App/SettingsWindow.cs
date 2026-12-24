@@ -41,7 +41,7 @@ public sealed class SettingsWindow : Window
                     "Media: previous, play or pause and next, wherever the top buttons lack them.")));
         var general = Page("General",
             Theme.Card(
-                Theme.Row("Start with Windows", Ui.StartWithWindows()),
+                Theme.Row("Start with Windows (startup app)", Ui.StartWithWindows()),
                 Theme.Row("Pause in full screen", Theme.Switch("Pause in full screen", store.Config.PauseInFullScreen,
                     v => store.Update(store.Config with { PauseInFullScreen = v })), "Games, videos and presentations."),
                 Theme.Row("Mouse mode", Theme.Switch("Mouse mode", store.Config.MouseMode,
