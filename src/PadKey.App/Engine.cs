@@ -42,7 +42,6 @@ public sealed class Engine : IDisposable
     /// <summary>Anything shown on screen may have changed.</summary>
     public event Action? Updated;
     public event Action<string>? AppChanged;
-    public event Action<TouchpadDevice, byte[]>? RawReport;
     public event Action? TouchpadChanged;
 
     public TouchpadDevice? Device => _input.FirstDevice;
@@ -160,7 +159,6 @@ public sealed class Engine : IDisposable
 
     private void OnReport(TouchpadDevice device, byte[] report)
     {
-        RawReport?.Invoke(device, report);
         if (device.Add(report) is not { } contacts) return;
         Contacts = contacts;
         Aspect = device.AspectRatio;
