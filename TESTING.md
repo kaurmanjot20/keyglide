@@ -79,6 +79,10 @@ Tick "Always use the on-screen mouse pad" (or use a PC with no precision touchpa
 Draw each added letter wide, tall, slightly tilted and from the other end, 10 tries in all. Count misses.
 Then draw a line and a scribble: both must say "Not recognised".
 
+## 7g. Shapes that open apps
+1. A shape with Open `Spotify` starts Spotify, although Windows does not find it by name alone.
+2. A shape set to "Works in all apps" works in front of any app; "Only in ..." works only there.
+
 ## 8. Install on a second PC
 1. Run the installer on another PC, ideally another laptop brand, and Windows 10.
 2. Repeat sections 2 to 4. On a desktop with a mouse, section 6.

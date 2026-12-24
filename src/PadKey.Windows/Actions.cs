@@ -25,16 +25,45 @@ public static class Actions
                 return Type(button.Argument);
             case ActionKind.Open:
                 if (string.IsNullOrWhiteSpace(button.Argument)) return "Nothing to open: enter an app, file or link.";
-                try
-                {
-                    Process.Start(new ProcessStartInfo(button.Argument.Trim().Trim('"')) { UseShellExecute = true })?.Dispose();
-                    return null;
-                }
-                catch (Win32Exception e) { return $"Could not open: {e.Message}"; }
+                return Open(button.Argument.Trim().Trim('"'));
             default:
                 return "Unknown action.";
         }
     }
+
+    private static string? Open(string target)
+    {
+        try
+        {
+            Start(target);
+            return null;
+        }
+        catch (Win32Exception e)
+        {
+            // Many apps, Spotify among them, can only be found by their Start menu name.
+            var link = FindInStartMenu(target,
+            [
+                Environment.GetFolderPath(Environment.SpecialFolder.StartMenu),
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu),
+            ]);
+            if (link is null) return $"Could not open: {e.Message}";
+            try
+            {
+                Start(link);
+                return null;
+            }
+            catch (Win32Exception second) { return $"Could not open: {second.Message}"; }
+        }
+
+        static void Start(string file) => Process.Start(new ProcessStartInfo(file) { UseShellExecute = true })?.Dispose();
+    }
+
+    // ponytail: shortcuts only. Store apps have none; list shell:AppsFolder if one is ever needed.
+    public static string? FindInStartMenu(string name, IEnumerable<string> roots) => roots
+        .Where(Directory.Exists)
+        .SelectMany(root => Directory.EnumerateFiles(root, "*.lnk",
+            new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }))
+        .FirstOrDefault(f => string.Equals(Path.GetFileNameWithoutExtension(f), name, StringComparison.OrdinalIgnoreCase));
 
     public static void Scroll(int amount, bool horizontal) => Send(
     [

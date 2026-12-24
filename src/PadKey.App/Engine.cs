@@ -243,7 +243,9 @@ public sealed class Engine : IDisposable
     // Outside the input message: opening an app or sleeping can pump messages.
     private void Run(PadButton button, string source) => _overlay.Dispatcher.BeginInvoke(() =>
     {
-        Message = $"{source}: {Actions.Run(button) ?? button.Caption}";
+        var error = Actions.Run(button);
+        Message = $"{source}: {error ?? button.Caption}";
+        if (error is not null) Recognised = error;
         _overlay.Refresh(this, _store.Config);
         Updated?.Invoke();
     });

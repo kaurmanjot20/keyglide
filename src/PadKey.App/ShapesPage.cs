@@ -129,8 +129,9 @@ public sealed class ShapesPage : StackPanel
         var shape = Find(id);
         var action = new ActionPicker(shape.Action, value => Replace(Find(id) with { Action = value }));
 
-        var scopes = new Dictionary<string, string> { [""] = "All apps" };
-        foreach (var layout in _store.Config.Layouts) scopes[layout.Id] = layout.Name;
+        var scopes = new Dictionary<string, string> { [""] = "Works in all apps" };
+        // Say "only": this is where the shape works, not what it opens.
+        foreach (var layout in _store.Config.Layouts) scopes[layout.Id] = $"Only in {layout.Name}";
         var scope = new ComboBox
         {
             Width = 180, Margin = new Thickness(0, 8, 0, 0), ItemsSource = scopes,
