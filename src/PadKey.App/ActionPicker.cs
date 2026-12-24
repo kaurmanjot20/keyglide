@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using PadKey.Core;
 using PadKey.Windows;
 
@@ -9,7 +10,14 @@ namespace PadKey.App;
 /// a button to select an app or a button to record a shortcut.</summary>
 public sealed class ActionPicker
 {
-    private readonly TextBox _text = new();
+    private readonly TextBox _text = new() { Padding = new Thickness(6, 4, 34, 4) }; // room for the cross
+    private readonly Grid _box = new();
+    // A cross inside the box, to empty it in one click.
+    private readonly Button _cross = new()
+    {
+        Content = "✕", ToolTip = "Clear", HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
+        Margin = new Thickness(0, 0, 4, 0), Padding = new Thickness(7, 1, 7, 1), Background = Brushes.Transparent, BorderThickness = new Thickness(0),
+    };
     private readonly Button _app = new() { Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _clear = new() { Content = "Remove app", Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _record = new() { HorizontalAlignment = HorizontalAlignment.Left };
@@ -36,7 +44,15 @@ public sealed class ActionPicker
         Argument.Children.Add(_clear);
         DockPanel.SetDock(_record, Dock.Left);
         Argument.Children.Add(_record);
-        Argument.Children.Add(_text);
+        _box.Children.Add(_text);
+        _box.Children.Add(_cross);
+        Argument.Children.Add(_box);
+        System.Windows.Automation.AutomationProperties.SetName(_cross, "Clear");
+        _cross.Click += (_, _) =>
+        {
+            _text.Clear(); // saved by TextChanged
+            _text.Focus();
+        };
         Show();
 
         void Stop()
@@ -111,6 +127,7 @@ public sealed class ActionPicker
         _clear.Visibility = open && IsApp ? Visibility.Visible : Visibility.Collapsed;
         Enable(_app, !open || IsApp || _value.Argument.Length == 0);
         Enable(_text, !open || !IsApp);
+        _cross.Visibility = _text.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private static void Enable(Control control, bool on)
@@ -135,7 +152,7 @@ public sealed class ActionPicker
         var shortcut = kind == ActionKind.Shortcut;
         _record.Visibility = shortcut ? Visibility.Visible : Visibility.Collapsed;
         _record.Content = _value.Argument.Length > 0 ? $"{_value.Argument}  (click to change)" : "Record shortcut";
-        _text.Visibility = shortcut ? Visibility.Collapsed : Visibility.Visible;
+        _box.Visibility = shortcut ? Visibility.Collapsed : Visibility.Visible;
         Argument.Visibility = kind is ActionKind.Open or ActionKind.Shortcut or ActionKind.TypeText ? Visibility.Visible : Visibility.Collapsed;
     }
 }
