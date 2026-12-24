@@ -56,6 +56,9 @@ public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout
     public static IReadOnlyList<PadButton> MediaButtons { get; } =
         [new(ActionKind.PreviousTrack), new(ActionKind.PlayPause), new(ActionKind.NextTrack)];
 
+    /// <summary>Drawings the user taught, each with its action.</summary>
+    public IReadOnlyList<Shape> Shapes { get; init; } = [];
+
     /// <summary>The master switch.</summary>
     public bool Enabled { get; init; } = true;
     public SliderRole Left { get; init; } = SliderRole.Brightness;
@@ -103,7 +106,11 @@ public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout
         ? this
         : With(new Layout("app:" + app.ToLowerInvariant(), app, [app], LayoutFor(null).Buttons));
 
-    public Config Remove(string id) => this with { Layouts = [.. Layouts.Where(l => l.Id != id || !l.IsCustom)] };
+    public Config Remove(string id)
+    {
+        var layouts = Layouts.Where(l => l.Id != id || !l.IsCustom).ToList();
+        return this with { Layouts = layouts, Shapes = [.. Shapes.Where(s => s.Scope is null || layouts.Any(l => l.Id == s.Scope))] };
+    }
 
     public string ToJson() => JsonSerializer.Serialize(this, Json);
 
@@ -132,6 +139,9 @@ public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout
         return config with
         {
             Version = CurrentVersion,
+            // Skip damaged shapes rather than refuse the whole file.
+            Shapes = [.. (config.Shapes ?? []).Where(s => s is { Id: not null, Action: not null, Samples.Count: > 0 }
+                && s.Samples.All(sample => sample is { Count: > 1 }))],
             // Before version 3 "off" was only the default, so those files get the new media row.
             Bottom = config is { Version: < 3, Bottom: SliderRole.Off } ? SliderRole.Media : config.Bottom,
             Left = config.Left == SliderRole.Media ? SliderRole.Off : config.Left,

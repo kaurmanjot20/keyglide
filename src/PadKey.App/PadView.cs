@@ -39,16 +39,25 @@ public sealed class PadView : Canvas
         var height = minimal ? MinimalHeight : Height * ButtonRow.Height;
         for (var i = 0; i < layout.Buttons.Count; i++)
             if (!layout.Buttons[i].Hidden)
-                Label(layout.Buttons[i].Caption, i * width, 0, width, height, Brushes.SlateGray, 18);
+                Tile(layout.Buttons[i].Caption, i * width, 0, width, height, 18);
 
         if (media)
         {
             var rowHeight = minimal ? MinimalHeight : Height * SliderTracker.BottomHeight;
             for (var i = 0; i < Config.MediaButtons.Count; i++)
-                Label(Config.MediaButtons[i].Caption, i * width, Height - rowHeight, width, rowHeight, Brushes.SlateGray, 18);
+                Tile(Config.MediaButtons[i].Caption, i * width, Height - rowHeight, width, rowHeight, 18);
         }
 
         if (minimal) return;
+
+        if (engine.Trail.Count > 1)
+            Children.Add(new Polyline
+            {
+                Stroke = Brushes.DeepSkyBlue, StrokeThickness = 5, StrokeLineJoin = PenLineJoin.Round,
+                Points = [.. engine.Trail.Select(p => new Point(p.X / engine.Aspect * Width, p.Y * Height))],
+            });
+        if (engine.Recognised.Length > 0)
+            Label(engine.Recognised, 0, Height * 0.4, Width, Height * 0.2, 28);
         foreach (var contact in engine.Contacts)
         {
             var dot = new Ellipse { Width = 36, Height = 36, Stroke = FingerColors[contact.Id % FingerColors.Length], StrokeThickness = 4 };
@@ -60,22 +69,25 @@ public sealed class PadView : Canvas
 
     private void Strip(SliderRole role, double x, double y, double width, double height)
     {
-        if (role == SliderRole.Off) return;
+        if (role != SliderRole.Off) Tile(role.ToString(), x, y, width, height, 16);
+    }
+
+    // Buttons and slider strips share one look: a rounded grey tile with its name.
+    private void Tile(string text, double x, double y, double width, double height, double size)
+    {
         var fill = new Rectangle { Width = width - 4, Height = height - 4, Fill = Zone, RadiusX = 8, RadiusY = 8 };
         SetLeft(fill, x + 2);
         SetTop(fill, y + 2);
         Children.Add(fill);
-        Label(role.ToString(), x, y, width, height, null, 16);
+        Label(text, x, y, width, height, size);
     }
 
-    private void Label(string text, double x, double y, double width, double height, Brush? border, double size)
+    private void Label(string text, double x, double y, double width, double height, double size)
     {
         var label = new Border
         {
             Width = width,
             Height = height,
-            BorderBrush = border,
-            BorderThickness = new Thickness(border is null ? 0 : 1),
             Child = new TextBlock
             {
                 Text = text, FontSize = size, Foreground = Brushes.White, TextWrapping = TextWrapping.Wrap,

@@ -27,6 +27,7 @@ public sealed class SettingsWindow : Window
 
         var editor = new ButtonEditor(store, engine);
         var test = new TestView(engine, store);
+        var shapes = new ShapesPage(store, engine);
         var problem = Theme.Text(store.Problem, "Caption");
 
         var controls = Page("Controls",
@@ -49,6 +50,7 @@ public sealed class SettingsWindow : Window
             problem);
 
         AddPage("Apps", editor, selected: true);
+        AddPage("Shapes", shapes);
         AddPage("Controls", controls);
         AddPage("General", general);
         AddPage("Try it", test, scrolls: false);
@@ -78,6 +80,7 @@ public sealed class SettingsWindow : Window
             store.Changed -= OnChanged;
             engine.AppChanged -= editor.Show;
             test.Detach();
+            shapes.Stop();
         };
         if (engine.App.Length > 0) editor.Show(engine.App);
     }

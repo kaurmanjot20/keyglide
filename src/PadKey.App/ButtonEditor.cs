@@ -96,13 +96,6 @@ public sealed class ButtonEditor : StackPanel
     private UIElement ButtonRowFor(int index)
     {
         var button = Selected.Buttons[index];
-        var action = new ComboBox
-        {
-            Width = 180, Margin = new Thickness(0, 0, 12, 0),
-            ItemsSource = Enum.GetValues<ActionKind>().ToDictionary(k => k, PadButton.NameOf),
-            SelectedValuePath = "Key", DisplayMemberPath = "Value", SelectedValue = button.Action,
-        };
-        var argument = new TextBox { Text = button.Argument, Margin = new Thickness(0, 8, 0, 0) };
 
         void Change(Func<PadButton, PadButton> edit)
         {
@@ -110,37 +103,15 @@ public sealed class ButtonEditor : StackPanel
             buttons[index] = edit(buttons[index]);
             Save(Selected with { Buttons = buttons });
         }
-        void ShowArgument(ActionKind kind)
-        {
-            argument.Visibility = kind is ActionKind.Open or ActionKind.Shortcut or ActionKind.TypeText ? Visibility.Visible : Visibility.Collapsed;
-            argument.ToolTip = kind switch
-            {
-                ActionKind.Open => "App, file or web address",
-                ActionKind.Shortcut => "For example Ctrl+Shift+Esc",
-                _ => "Text to type",
-            };
-        }
-        ShowArgument(button.Action);
-
-        action.SelectionChanged += (_, _) =>
-        {
-            var kind = (ActionKind)action.SelectedValue;
-            Change(b => new PadButton(kind) { Hidden = b.Hidden });
-            argument.Text = "";
-            ShowArgument(kind);
-        };
-        // A typed argument replaces any built-in label, which would no longer describe it.
-        argument.TextChanged += (_, _) =>
-        {
-            if (argument.Text != Selected.Buttons[index].Argument) Change(b => b with { Argument = argument.Text, Label = "" });
-        };
+        var picker = new ActionPicker(button, value => Change(b => value with { Hidden = b.Hidden }));
+        picker.Choice.Margin = new Thickness(0, 0, 12, 0);
 
         var controls = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Children = { action, Theme.Switch($"Button {index + 1}", !button.Hidden, on => Change(b => b with { Hidden = !on })) },
+            Children = { picker.Choice, Theme.Switch($"Button {index + 1}", !button.Hidden, on => Change(b => b with { Hidden = !on })) },
         };
-        return new StackPanel { Children = { Theme.Row($"Button {index + 1}", controls), argument } };
+        return new StackPanel { Children = { Theme.Row($"Button {index + 1}", controls), picker.Argument } };
     }
 }
 

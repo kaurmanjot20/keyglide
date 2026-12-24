@@ -60,6 +60,14 @@ Tick "Always use the on-screen mouse pad" (or use a PC with no precision touchpa
 3. Slide up from a bottom corner: brightness or volume moves, no button fires.
 4. Settings, Controls, Bottom edge: Seek or Scroll replaces the row; Off removes it.
 
+## 7d. Drawing shortcuts
+1. Settings, Shapes, Add shape. Hold the key and draw a V three times. Choose an action, such as Open `notepad`.
+2. In any app, hold the key, draw V in the middle, lift: the action runs and the pad names it.
+3. Draw something else: "Not recognised", nothing happens.
+4. Add a second, different shape. Draw each ten times and count the misses.
+5. Limit a shape to web browsers: it works only there.
+6. Buttons and sliders still work, and drawing through them from the middle presses nothing.
+
 ## 8. Install on a second PC
 1. Run the installer on another PC, ideally another laptop brand, and Windows 10.
 2. Repeat sections 2 to 4. On a desktop with a mouse, section 6.

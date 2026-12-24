@@ -25,7 +25,7 @@ public class SettingsTests
 
         var loaded = Config.Parse(config.ToJson());
 
-        Assert.Equal(config with { Layouts = loaded.Layouts }, loaded);
+        Assert.Equal(config with { Layouts = loaded.Layouts, Shapes = loaded.Shapes }, loaded);
     }
 
     [Fact]

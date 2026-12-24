@@ -17,6 +17,8 @@ public sealed class Engine : IDisposable
     private readonly SliderTracker _sliders = new();
     private readonly ButtonRow _buttons = new();
     private readonly StepCounter _steps = new();
+    private readonly StrokeTracker _stroke = new();
+    private Action<IReadOnlyList<PadPoint>>? _teach;
     private readonly OverlayWindow _overlay = new();
     private readonly DispatcherTimer _watch = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private readonly string _ownName = Process.GetCurrentProcess().ProcessName;
@@ -44,6 +46,17 @@ public sealed class Engine : IDisposable
     public event Action? TouchpadChanged;
 
     public TouchpadDevice? Device => _input.FirstDevice;
+
+    /// <summary>The path being drawn, and the name of the last recognised shape.</summary>
+    public IReadOnlyList<PadPoint> Trail => _stroke.Current;
+    public string Recognised { get; private set; } = "";
+
+    /// <summary>While set, drawings go here and nothing on the pad does anything else.</summary>
+    public Action<IReadOnlyList<PadPoint>>? Teach
+    {
+        get => _teach;
+        set { _teach = value; ApplyPause(); ShowOverlay(); }
+    }
 
     public Engine(SettingsStore store)
     {
@@ -118,8 +131,8 @@ public sealed class Engine : IDisposable
     private void ApplyPause()
     {
         if (_hook is not null)
-            _hook.Paused = _capturing || !_store.Config.Enabled || !Layout.Enabled
-                || (_store.Config.PauseInFullScreen && FullScreen.Active());
+            _hook.Paused = _capturing || (_teach is null && (!_store.Config.Enabled || !Layout.Enabled
+                || (_store.Config.PauseInFullScreen && FullScreen.Active())));
     }
 
     private void OnDevicesChanged()
@@ -147,9 +160,20 @@ public sealed class Engine : IDisposable
         {
             _hook?.Touch(contacts.Count);
             var open = _hook?.PadOpen == true;
-            if (_buttons.Update(contacts, open, Layout.ButtonCount, Environment.TickCount64, HasMediaRow) is { } pressed)
-                Press(pressed);
-            if (_sliders.Update(contacts, open) is { } step) Slide(step);
+            if (contacts.Count > 0 && Trail.Count == 0) Recognised = "";
+            var drawing = _stroke.Update(contacts, open, Aspect, (x, y) => Hit(x, y).Area == PadArea.None);
+
+            if (_teach is { } teach)
+            {
+                if (drawing is not null) teach(drawing);
+            }
+            else
+            {
+                if (_buttons.Update(contacts, open, Layout.ButtonCount, Environment.TickCount64, HasMediaRow) is { } pressed)
+                    Press(pressed);
+                if (_sliders.Update(contacts, open) is { } step) Slide(step);
+                if (drawing is not null) Recognise(drawing);
+            }
         }
         _overlay.Refresh(this, _store.Config);
         Updated?.Invoke();
@@ -158,6 +182,7 @@ public sealed class Engine : IDisposable
     private void OnState(HoldState state)
     {
         State = state;
+        if (state != HoldState.Open) Recognised = "";
         if (state is HoldState.Pending or HoldState.Open) Follow(ForegroundApp.Name());
         ShowOverlay();
         Updated?.Invoke();
@@ -168,6 +193,7 @@ public sealed class Engine : IDisposable
         var config = _store.Config;
         // Mouse mode cannot work without something to click, so "off" does not apply there.
         var mode = MouseMode && config.Overlay == OverlayMode.Off ? OverlayMode.Full : config.Overlay;
+        if (_teach is not null) mode = OverlayMode.Full; // the trail has to be visible
         if (State != HoldState.Open || mode == OverlayMode.Off)
         {
             _overlay.Hide();
@@ -201,14 +227,26 @@ public sealed class Engine : IDisposable
     {
         // Indexes past the app's own buttons are the media row.
         var button = index < Layout.ButtonCount ? Layout.Buttons[index] : Config.MediaButtons[index - Layout.ButtonCount];
-        if (button.Hidden) return;
-        // Outside the input message: opening an app or sleeping can pump messages.
-        _overlay.Dispatcher.BeginInvoke(() =>
-        {
-            Message = $"Button {index + 1}: {Actions.Run(button) ?? button.Caption}";
-            Updated?.Invoke();
-        });
+        if (!button.Hidden) Run(button, $"Button {index + 1}");
     }
+
+    private void Recognise(IReadOnlyList<PadPoint> drawing)
+    {
+        var shapes = _store.Config.Shapes;
+        if (shapes.Count == 0) return;
+
+        var shape = ShapeRecognizer.Match(drawing, shapes, Layout.Id);
+        Recognised = shape?.Action.Caption ?? "Not recognised";
+        if (shape is not null) Run(shape.Action, "Shape");
+    }
+
+    // Outside the input message: opening an app or sleeping can pump messages.
+    private void Run(PadButton button, string source) => _overlay.Dispatcher.BeginInvoke(() =>
+    {
+        Message = $"{source}: {Actions.Run(button) ?? button.Caption}";
+        _overlay.Refresh(this, _store.Config);
+        Updated?.Invoke();
+    });
 
     private void Slide(SliderStep step)
     {
