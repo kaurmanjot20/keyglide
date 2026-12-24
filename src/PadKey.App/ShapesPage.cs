@@ -15,7 +15,14 @@ public sealed class ShapesPage : StackPanel
 
     private readonly SettingsStore _store;
     private readonly Engine _engine;
-    private readonly Button _add = new() { Content = "Add shape", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 18) };
+    private readonly Button _add = new() { Content = "Draw your own" };
+    // Index 0 is the prompt; choosing a letter adds it and returns to the prompt.
+    private readonly ComboBox _letters = new()
+    {
+        Width = 150, Margin = new Thickness(12, 0, 0, 0), SelectedIndex = 0,
+        ItemsSource = Letters.Names.Select(n => $"Letter {n}").Prepend("Add a letter").ToArray(),
+    };
+    private readonly StackPanel _adding = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 18) };
     private readonly ContentControl _teaching = new() { Focusable = false };
     private readonly StackPanel _list = new();
     private readonly TextBlock _note = Theme.Text("", "Caption");
@@ -29,12 +36,21 @@ public sealed class ShapesPage : StackPanel
         var help = Theme.Text("Hold your key, draw in the middle of the pad in one stroke, then lift.", "Caption");
         help.Margin = new Thickness(0, 0, 0, 14);
         Children.Add(help);
-        Children.Add(_add);
+        _adding.Children.Add(_add);
+        _adding.Children.Add(_letters);
+        Children.Add(_adding);
         Children.Add(_teaching);
         Children.Add(_list);
         Children.Add(_note);
 
         _add.Click += (_, _) => Start();
+        _letters.SelectionChanged += (_, _) =>
+        {
+            if (_letters.SelectedIndex <= 0) return;
+            var name = Letters.Names[_letters.SelectedIndex - 1];
+            _letters.SelectedIndex = 0;
+            AddShape(Letters.Samples(name));
+        };
         IsVisibleChanged += (_, _) => { if (!IsVisible) Stop(); else ShowList(); };
         ShowList();
     }
@@ -43,7 +59,7 @@ public sealed class ShapesPage : StackPanel
     {
         _engine.Teach = null;
         _teaching.Content = null;
-        _add.Visibility = Visibility.Visible;
+        _adding.Visibility = Visibility.Visible;
     }
 
     private void Start()
@@ -55,7 +71,7 @@ public sealed class ShapesPage : StackPanel
         }
         _samples.Clear();
         _note.Text = "";
-        _add.Visibility = Visibility.Collapsed;
+        _adding.Visibility = Visibility.Collapsed;
         _engine.Teach = Learn;
         ShowTeaching("");
     }
@@ -84,9 +100,14 @@ public sealed class ShapesPage : StackPanel
             return;
         }
 
-        var like = _store.Config.Shapes.FirstOrDefault(s => s.Samples.Any(x => ShapeRecognizer.Alike(x, drawing)));
-        var shape = new Shape(Guid.NewGuid().ToString("N"), null, new PadButton(ActionKind.Open), [.. _samples]);
         Stop();
+        AddShape([.. _samples]);
+    }
+
+    private void AddShape(IReadOnlyList<IReadOnlyList<PadPoint>> samples)
+    {
+        var like = _store.Config.Shapes.FirstOrDefault(s => s.Samples.Any(a => samples.Any(b => ShapeRecognizer.Alike(a, b))));
+        var shape = new Shape(Guid.NewGuid().ToString("N"), null, new PadButton(ActionKind.Open), samples);
         _store.Update(_store.Config with { Shapes = [.. _store.Config.Shapes, shape] });
         _note.Text = like is null ? "" : $"This looks like your shape for \"{like.Action.Caption}\". Delete one, or they may not be recognised.";
         ShowList();

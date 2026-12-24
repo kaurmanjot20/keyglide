@@ -69,6 +69,12 @@ Tick "Always use the on-screen mouse pad" (or use a PC with no precision touchpa
 5. Limit a shape to web browsers: it works only there.
 6. Buttons and sliders still work, and drawing through them from the middle presses nothing.
 
+## 7e. Built-in letters and the bottom slider
+1. Settings, Shapes, Add a letter, Letter C. Choose Open `notepad`. Draw C on the pad: Notepad opens.
+2. Controls, Bottom edge, Seek. Play a YouTube video, click the player, hold the key, slide sideways along the bottom.
+3. Bottom edge, Scroll. In Excel, hold the key and slide along the bottom: columns scroll.
+4. Set the bottom edge back to Media.
+
 ## 8. Install on a second PC
 1. Run the installer on another PC, ideally another laptop brand, and Windows 10.
 2. Repeat sections 2 to 4. On a desktop with a mouse, section 6.
