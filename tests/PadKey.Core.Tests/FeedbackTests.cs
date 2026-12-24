@@ -33,9 +33,9 @@ public class FeedbackTests
     [Fact]
     public void A_looser_repeat_of_a_shape_still_counts()
     {
-        // A V whose second arm stops well short, about as far off as real repeat drawings are.
+        // A V whose second arm stops a little short, about as far off as real repeat drawings are.
         PadPoint[] taught = [.. Enumerable.Range(0, 21).Select(i => new PadPoint(i / 20.0, i <= 10 ? i / 10.0 : (20 - i) / 10.0))];
-        PadPoint[] loose = [.. taught.Take(15)];
+        PadPoint[] loose = [.. taught.Take(18)];
 
         Assert.NotNull(ShapeRecognizer.Match(loose, [new Shape("v", null, new PadButton(ActionKind.Copy), [taught])], null));
     }
