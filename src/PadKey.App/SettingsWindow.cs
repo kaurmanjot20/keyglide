@@ -38,7 +38,7 @@ public sealed class SettingsWindow : Window
                 Theme.Row("Left edge", Ui.Choice(store.Config.Left, v => store.Update(store.Config with { Left = v }), SliderRole.Media)),
                 Theme.Row("Right edge", Ui.Choice(store.Config.Right, v => store.Update(store.Config with { Right = v }), SliderRole.Media)),
                 Theme.Row("Bottom edge", Ui.Choice(store.Config.Bottom, v => store.Update(store.Config with { Bottom = v })),
-                    "Media: previous, play or pause and next, in every app.")));
+                    "Media: previous, play or pause and next, wherever the top buttons lack them.")));
         var general = Page("General",
             Theme.Card(
                 Theme.Row("Start with Windows", Ui.StartWithWindows()),

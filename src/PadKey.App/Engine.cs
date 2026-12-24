@@ -161,7 +161,7 @@ public sealed class Engine : IDisposable
             _hook?.Touch(contacts.Count);
             var open = _hook?.PadOpen == true;
             if (contacts.Count > 0 && Trail.Count == 0) Recognised = "";
-            var drawing = _stroke.Update(contacts, open, Aspect, (x, y) => Hit(x, y).Area == PadArea.None);
+            var drawing = _stroke.Update(contacts, open, Aspect, (x, y) => PadZones.CanDrawFrom(Hit(x, y).Area));
 
             if (_teach is { } teach)
             {
@@ -295,7 +295,7 @@ public sealed class Engine : IDisposable
         Brightness.Set(level);
     }
 
-    private bool HasMediaRow => _store.Config.Bottom == SliderRole.Media;
+    private bool HasMediaRow => _store.Config.HasMediaRow(Layout);
 
     private PadHit Hit(double x, double y)
     {

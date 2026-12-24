@@ -21,7 +21,8 @@ public sealed class PadView : Canvas
         Children.Clear();
         Background = Back;
         Width = DesignWidth;
-        var media = config.Bottom == SliderRole.Media;
+        var layout = preview ?? engine.Layout;
+        var media = config.HasMediaRow(layout);
         Height = minimal ? MinimalHeight * (media ? 2 : 1) : DesignWidth / engine.Aspect;
 
         if (!minimal)
@@ -31,10 +32,9 @@ public sealed class PadView : Canvas
             var sideHeight = Height - top - (media ? bottom : 0); // the media row has the corners
             Strip(engine.Role(config.Left), 0, top, side, sideHeight);
             Strip(engine.Role(config.Right), Width - side, top, side, sideHeight);
-            if (!media) Strip(engine.Role(config.Bottom), side, Height - bottom, Width - 2 * side, bottom);
+            if (config.Bottom != SliderRole.Media) Strip(engine.Role(config.Bottom), side, Height - bottom, Width - 2 * side, bottom);
         }
 
-        var layout = preview ?? engine.Layout;
         var width = Width / layout.Buttons.Count;
         var height = minimal ? MinimalHeight : Height * ButtonRow.Height;
         for (var i = 0; i < layout.Buttons.Count; i++)

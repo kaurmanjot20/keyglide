@@ -61,6 +61,7 @@ Tick "Always use the on-screen mouse pad" (or use a PC with no precision touchpa
 4. Settings, Controls, Bottom edge: Seek or Scroll replaces the row; Off removes it.
 
 ## 7d. Drawing shortcuts
+0. On the desktop there is one row of media buttons, not two. A shape may start on a button; a tap still presses it.
 1. Settings, Shapes, Add shape. Hold the key and draw a V three times. Choose an action, such as Open `notepad`.
 2. In any app, hold the key, draw V in the middle, lift: the action runs and the pad names it.
 3. Draw something else: "Not recognised", nothing happens.

@@ -6,6 +6,9 @@ public readonly record struct PadHit(PadArea Area, int Button = 0);
 
 public static class PadZones
 {
+    /// <summary>A button needs a still tap, so only the sliders claim a moving finger.</summary>
+    public static bool CanDrawFrom(PadArea area) => area is PadArea.None or PadArea.Button;
+
     /// <summary>What a pointer at x, y (0 to 1) is over. Buttons win over sliders in the top corners.</summary>
     public static PadHit HitTest(double x, double y, bool left, bool right, bool bottom, bool mediaRow = false)
     {

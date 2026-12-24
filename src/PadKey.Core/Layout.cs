@@ -59,6 +59,10 @@ public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout
     /// <summary>Drawings the user taught, each with its action.</summary>
     public IReadOnlyList<Shape> Shapes { get; init; } = [];
 
+    /// <summary>The media row is left out where the app's own buttons already play and pause.</summary>
+    public bool HasMediaRow(Layout layout) =>
+        Bottom == SliderRole.Media && !layout.Buttons.Any(b => b is { Action: ActionKind.PlayPause, Hidden: false });
+
     /// <summary>The master switch.</summary>
     public bool Enabled { get; init; } = true;
     public SliderRole Left { get; init; } = SliderRole.Brightness;

@@ -12,7 +12,7 @@ public sealed record Shape(string Id, string? Scope, PadButton Action, IReadOnly
 public static class ShapeRecognizer
 {
     // ponytail: tuning values. Loosen Threshold if good drawings are rejected, tighten if wrong ones pass.
-    public const double Threshold = 0.13, Margin = 1.3;
+    public const double Threshold = 0.2, Margin = 1.3;
     private const int Points = 64;
 
     public static Shape? Match(IReadOnlyList<PadPoint> drawing, IEnumerable<Shape> shapes, string? layoutId)
