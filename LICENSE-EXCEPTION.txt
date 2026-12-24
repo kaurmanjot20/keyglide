@@ -1,0 +1,16 @@
+KeyGlide
+Copyright (c) 2026 Manjot Kaur
+
+KeyGlide is free software: you can redistribute it and/or modify it under the terms of the GNU General
+Public License, version 3, as published by the Free Software Foundation. The full text is in LICENSE.
+
+KeyGlide is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public
+License for more details.
+
+Additional permission under GNU GPL version 3 section 7
+
+If you modify KeyGlide, or any covered work, by linking or combining it with the .NET runtime or the
+Windows Desktop runtime from Microsoft, including the libraries in them that are under the Microsoft
+.NET Library licence, the licensors of KeyGlide grant you additional permission to convey the resulting
+work. The source code of those runtime libraries need not be part of the Corresponding Source.

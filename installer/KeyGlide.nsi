@@ -41,6 +41,9 @@ Section
   !insertmacro RemoveOldName
   SetOutPath "$INSTDIR"
   File /r "..\publish\*"
+  File "..\LICENSE"
+  File "..\LICENSE-EXCEPTION.txt"
+  File "..\THIRD-PARTY-NOTICES.txt"
   WriteUninstaller "$INSTDIR\uninstall.exe"
   CreateShortcut "$SMPROGRAMS\KeyGlide.lnk" "$INSTDIR\KeyGlide.exe"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "KeyGlide"

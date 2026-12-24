@@ -41,3 +41,11 @@ You need the .NET 10 SDK. Building the installer also needs NSIS.
 The installer ends up in `dist\`. It installs for the current user only.
 
 If you try it, [TESTING.md](TESTING.md) lists what to check.
+
+## Licence
+
+KeyGlide is under the [GNU GPL version 3](LICENSE). You can use, change and share it. If you share a
+changed version, you have to share its source under the same licence.
+
+The installer also ships Microsoft's .NET runtime. [LICENSE-EXCEPTION.txt](LICENSE-EXCEPTION.txt) allows
+that combination, and the runtime's notices are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
