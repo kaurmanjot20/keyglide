@@ -107,8 +107,8 @@
                     <Border x:Name="Face" CornerRadius="6" Background="{DynamicResource ControlBrush}" BorderThickness="1" BorderBrush="{DynamicResource LineBrush}">
                         <Grid>
                             <!-- The Tag is shown as a hint while the box is empty. -->
-                            <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" Margin="{TemplateBinding Padding}" Padding="2,0,0,0" Foreground="{DynamicResource TextBrush}" Opacity="0.45" IsHitTestVisible="False" Visibility="Collapsed" TextTrimming="CharacterEllipsis"/>
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                            <TextBlock x:Name="Hint" VerticalAlignment="Center" Text="{TemplateBinding Tag}" Margin="{TemplateBinding Padding}" Padding="2,0,0,0" Foreground="{DynamicResource TextBrush}" Opacity="0.45" IsHitTestVisible="False" Visibility="Collapsed" TextTrimming="CharacterEllipsis"/>
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>

@@ -11,6 +11,7 @@ public sealed class ActionPicker
 {
     private readonly TextBox _text = new();
     private readonly Button _app = new() { Margin = new Thickness(0, 0, 8, 0) };
+    private readonly Button _clear = new() { Content = "Remove app", Margin = new Thickness(0, 0, 8, 0) };
     private readonly Button _record = new() { HorizontalAlignment = HorizontalAlignment.Left };
     private bool _recording;
     private PadButton _value;
@@ -31,6 +32,8 @@ public sealed class ActionPicker
         };
         DockPanel.SetDock(_app, Dock.Left);
         Argument.Children.Add(_app);
+        DockPanel.SetDock(_clear, Dock.Left);
+        Argument.Children.Add(_clear);
         DockPanel.SetDock(_record, Dock.Left);
         Argument.Children.Add(_record);
         Argument.Children.Add(_text);
@@ -83,6 +86,12 @@ public sealed class ActionPicker
             changed(_value);
             ShowApp();
         };
+        _clear.Click += (_, _) =>
+        {
+            _value = _value with { Argument = "", Label = "" };
+            changed(_value);
+            Show();
+        };
         _app.Click += (_, _) =>
         {
             if (AppPicker.Select(Window.GetWindow(_app)) is not { } app) return;
@@ -94,7 +103,21 @@ public sealed class ActionPicker
 
     private bool IsApp => _value.Argument.StartsWith(InstalledApps.Prefix, StringComparison.OrdinalIgnoreCase);
 
-    private void ShowApp() => _app.Content = IsApp ? $"App: {_value.Label}" : "Select app";
+    // An app or a link, never both: choosing one locks the other until it is removed.
+    private void ShowApp()
+    {
+        var open = _value.Action == ActionKind.Open;
+        _app.Content = IsApp ? $"App: {_value.Label}" : "Select app";
+        _clear.Visibility = open && IsApp ? Visibility.Visible : Visibility.Collapsed;
+        Enable(_app, !open || IsApp || _value.Argument.Length == 0);
+        Enable(_text, !open || !IsApp);
+    }
+
+    private static void Enable(Control control, bool on)
+    {
+        control.IsEnabled = on;
+        control.Opacity = on ? 1 : 0.4;
+    }
 
     private void Show()
     {
@@ -104,7 +127,7 @@ public sealed class ActionPicker
         _showing = false;
         _text.Tag = kind switch
         {
-            ActionKind.Open => "Or paste or type a link, for example https://youtube.com",
+            ActionKind.Open => "Paste or type a link",
             _ => "Type the text to insert",
         };
         _app.Visibility = kind == ActionKind.Open ? Visibility.Visible : Visibility.Collapsed;
