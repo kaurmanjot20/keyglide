@@ -54,6 +54,12 @@ Tick "Always use the on-screen mouse pad" (or use a PC with no precision touchpa
 4. Add an app, then remove it.
 5. Check the window in Windows light and dark mode (restart PadKey after switching).
 
+## 7c. Media row
+1. Play music, then click into a browser. Hold the key: tab buttons on top, media buttons at the bottom.
+2. Tap bottom middle: music pauses, without leaving the browser.
+3. Slide up from a bottom corner: brightness or volume moves, no button fires.
+4. Settings, Controls, Bottom edge: Seek or Scroll replaces the row; Off removes it.
+
 ## 8. Install on a second PC
 1. Run the installer on another PC, ideally another laptop brand, and Windows 10.
 2. Repeat sections 2 to 4. On a desktop with a mouse, section 6.

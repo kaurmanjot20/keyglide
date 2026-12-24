@@ -9,7 +9,7 @@ public class SettingsTests
     {
         var config = Config.Default;
 
-        Assert.Equal((SliderRole.Brightness, SliderRole.Volume, SliderRole.Off), (config.Left, config.Right, config.Bottom));
+        Assert.Equal((SliderRole.Brightness, SliderRole.Volume, SliderRole.Media), (config.Left, config.Right, config.Bottom));
         Assert.Equal((0xA3, OverlayMode.Full, true, false, false),
             (config.HoldKey, config.Overlay, config.PauseInFullScreen, config.MouseMode, config.SetupDone));
     }
@@ -37,7 +37,7 @@ public class SettingsTests
 
         var config = Config.Parse(v1);
 
-        Assert.Equal(2, config.Version);
+        Assert.Equal(3, config.Version);
         Assert.Equal(SliderRole.Scroll, config.Bottom);
         Assert.Equal(SliderRole.Volume, config.Right);
         Assert.Equal(ActionKind.Cut, config.LayoutFor(null).Buttons[0].Action);

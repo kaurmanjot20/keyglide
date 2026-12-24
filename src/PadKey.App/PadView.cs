@@ -21,7 +21,8 @@ public sealed class PadView : Canvas
         Children.Clear();
         Background = Back;
         Width = DesignWidth;
-        Height = minimal ? MinimalHeight : DesignWidth / engine.Aspect;
+        var media = config.Bottom == SliderRole.Media;
+        Height = minimal ? MinimalHeight * (media ? 2 : 1) : DesignWidth / engine.Aspect;
 
         if (!minimal)
         {
@@ -29,15 +30,22 @@ public sealed class PadView : Canvas
             var top = Height * ButtonRow.Height;
             Strip(engine.Role(config.Left), 0, top, side, Height - top);
             Strip(engine.Role(config.Right), Width - side, top, side, Height - top);
-            Strip(engine.Role(config.Bottom), side, Height - bottom, Width - 2 * side, bottom);
+            if (!media) Strip(engine.Role(config.Bottom), side, Height - bottom, Width - 2 * side, bottom);
         }
 
         var layout = preview ?? engine.Layout;
         var width = Width / layout.Buttons.Count;
-        var height = minimal ? Height : Height * ButtonRow.Height;
+        var height = minimal ? MinimalHeight : Height * ButtonRow.Height;
         for (var i = 0; i < layout.Buttons.Count; i++)
             if (!layout.Buttons[i].Hidden)
                 Label(layout.Buttons[i].Caption, i * width, 0, width, height, Brushes.SlateGray, 18);
+
+        if (media)
+        {
+            var rowHeight = minimal ? MinimalHeight : Height * SliderTracker.BottomHeight;
+            for (var i = 0; i < Config.MediaButtons.Count; i++)
+                Label(Config.MediaButtons[i].Caption, i * width, Height - rowHeight, width, rowHeight, Brushes.SlateGray, 18);
+        }
 
         if (minimal) return;
         foreach (var contact in engine.Contacts)

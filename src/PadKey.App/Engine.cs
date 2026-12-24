@@ -109,7 +109,7 @@ public sealed class Engine : IDisposable
         if (_hook is not null && _hook.HoldKey != config.HoldKey) _hook.HoldKey = config.HoldKey;
         _sliders.LeftEnabled = Role(config.Left) != SliderRole.Off;
         _sliders.RightEnabled = Role(config.Right) != SliderRole.Off;
-        _sliders.BottomEnabled = Role(config.Bottom) != SliderRole.Off;
+        _sliders.BottomEnabled = Role(config.Bottom) is not (SliderRole.Off or SliderRole.Media);
         ApplyPause();
         ShowOverlay();
         Updated?.Invoke();
@@ -147,7 +147,8 @@ public sealed class Engine : IDisposable
         {
             _hook?.Touch(contacts.Count);
             var open = _hook?.PadOpen == true;
-            if (_buttons.Update(contacts, open, Layout.ButtonCount, Environment.TickCount64) is { } pressed) Press(pressed);
+            if (_buttons.Update(contacts, open, Layout.ButtonCount, Environment.TickCount64, HasMediaRow) is { } pressed)
+                Press(pressed);
             if (_sliders.Update(contacts, open) is { } step) Slide(step);
         }
         _overlay.Refresh(this, _store.Config);
@@ -198,7 +199,8 @@ public sealed class Engine : IDisposable
 
     private void Press(int index)
     {
-        var button = Layout.Buttons[index];
+        // Indexes past the app's own buttons are the media row.
+        var button = index < Layout.ButtonCount ? Layout.Buttons[index] : Config.MediaButtons[index - Layout.ButtonCount];
         if (button.Hidden) return;
         // Outside the input message: opening an app or sleeping can pump messages.
         _overlay.Dispatcher.BeginInvoke(() =>
@@ -255,11 +257,13 @@ public sealed class Engine : IDisposable
         Brightness.Set(level);
     }
 
+    private bool HasMediaRow => _store.Config.Bottom == SliderRole.Media;
+
     private PadHit Hit(double x, double y)
     {
         var config = _store.Config;
         return PadZones.HitTest(x, y, Role(config.Left) != SliderRole.Off, Role(config.Right) != SliderRole.Off,
-            Role(config.Bottom) != SliderRole.Off);
+            Role(config.Bottom) is not (SliderRole.Off or SliderRole.Media), HasMediaRow);
     }
 
     private void OnOverlayClick(double x, double y)

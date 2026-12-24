@@ -15,7 +15,7 @@ public sealed class ButtonRow
     private bool _multiple;
 
     /// <summary>Call for every touch frame. Returns the index of the button tapped, if any.</summary>
-    public int? Update(IReadOnlyList<Contact> contacts, bool padOpen, int buttons, long now)
+    public int? Update(IReadOnlyList<Contact> contacts, bool padOpen, int buttons, long now, bool bottomRow = false)
     {
         if (contacts.Count == 0)
         {
@@ -35,7 +35,11 @@ public sealed class ButtonRow
         if (c.Id != _id)
         {
             (_id, _x, _y, _downAt) = (c.Id, c.X, c.Y, now);
-            _button = padOpen && c.Y <= Height ? Math.Min((int)(c.X * buttons), buttons - 1) : null;
+            var column = Math.Min((int)(c.X * buttons), buttons - 1);
+            _button = !padOpen ? null
+                : c.Y <= Height ? column
+                : bottomRow && c.Y >= 1 - SliderTracker.BottomHeight ? buttons + column // numbered after the top row
+                : null;
         }
         else if (!padOpen || Math.Max(Math.Abs(c.X - _x), Math.Abs(c.Y - _y)) >= SliderTracker.StartDistance)
             _button = null;

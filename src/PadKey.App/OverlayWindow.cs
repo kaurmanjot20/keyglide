@@ -65,8 +65,8 @@ public sealed class OverlayWindow : Window
     private void Report(MouseEventArgs e, Action<double, double> report)
     {
         var point = e.GetPosition(_pad);
-        // The minimal pad is only the button row.
-        var y = point.Y / _pad.Height * (_mode == OverlayMode.Minimal ? ButtonRow.Height : 1);
+        // The minimal pad is only the button rows: top first, then media if present.
+        var y = _mode != OverlayMode.Minimal ? point.Y / _pad.Height : point.Y < PadView.MinimalHeight ? 0 : 1;
         report(point.X / _pad.Width, y);
     }
 }

@@ -34,9 +34,10 @@ public sealed class SettingsWindow : Window
                 Theme.Row("Hold key", new KeyPicker(engine, store)),
                 Theme.Row("Pad on screen", Ui.Choice(store.Config.Overlay, v => store.Update(store.Config with { Overlay = v })))),
             Theme.Card(
-                Theme.Row("Left edge", Ui.Choice(store.Config.Left, v => store.Update(store.Config with { Left = v }))),
-                Theme.Row("Right edge", Ui.Choice(store.Config.Right, v => store.Update(store.Config with { Right = v }))),
-                Theme.Row("Bottom edge", Ui.Choice(store.Config.Bottom, v => store.Update(store.Config with { Bottom = v })))));
+                Theme.Row("Left edge", Ui.Choice(store.Config.Left, v => store.Update(store.Config with { Left = v }), SliderRole.Media)),
+                Theme.Row("Right edge", Ui.Choice(store.Config.Right, v => store.Update(store.Config with { Right = v }), SliderRole.Media)),
+                Theme.Row("Bottom edge", Ui.Choice(store.Config.Bottom, v => store.Update(store.Config with { Bottom = v })),
+                    "Media: previous, play or pause and next, in every app.")));
         var general = Page("General",
             Theme.Card(
                 Theme.Row("Start with Windows", Ui.StartWithWindows()),

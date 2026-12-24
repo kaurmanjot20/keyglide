@@ -70,9 +70,9 @@ public sealed class KeyPicker : StackPanel
 
 public static class Ui
 {
-    public static ComboBox Choice<T>(T value, Action<T> changed) where T : struct, Enum
+    public static ComboBox Choice<T>(T value, Action<T> changed, params T[] without) where T : struct, Enum
     {
-        var box = new ComboBox { Width = 150, ItemsSource = Enum.GetValues<T>(), SelectedItem = value };
+        var box = new ComboBox { Width = 150, ItemsSource = Enum.GetValues<T>().Except(without).ToArray(), SelectedItem = value };
         box.SelectionChanged += (_, _) => changed((T)box.SelectedItem);
         return box;
     }

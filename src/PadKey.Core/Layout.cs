@@ -12,7 +12,7 @@ public enum ActionKind
     Open, Shortcut, TypeText,
 }
 
-public enum SliderRole { Off, Brightness, Volume, Seek, Scroll }
+public enum SliderRole { Off, Brightness, Volume, Seek, Scroll, Media }
 
 public enum OverlayMode { Full, Minimal, Off }
 
@@ -52,6 +52,10 @@ public sealed record Layout(string Id, string Name, IReadOnlyList<string> Apps, 
 
 public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout> Layouts)
 {
+    /// <summary>Buttons on the bottom edge that are the same in every app.</summary>
+    public static IReadOnlyList<PadButton> MediaButtons { get; } =
+        [new(ActionKind.PreviousTrack), new(ActionKind.PlayPause), new(ActionKind.NextTrack)];
+
     /// <summary>The master switch.</summary>
     public bool Enabled { get; init; } = true;
     public SliderRole Left { get; init; } = SliderRole.Brightness;
@@ -63,12 +67,12 @@ public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout
     public bool MouseMode { get; init; }
     public bool SetupDone { get; init; }
 
-    private const int CurrentVersion = 2;
+    private const int CurrentVersion = 3;
     private const string DefaultId = "default";
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 
-    public static Config Default { get; } = new(CurrentVersion, SliderRole.Off,
+    public static Config Default { get; } = new(CurrentVersion, SliderRole.Media,
     [
         new(DefaultId, "Music and other apps", [],
             [new(ActionKind.PreviousTrack), new(ActionKind.PlayPause), new(ActionKind.NextTrack)]),
@@ -110,7 +114,7 @@ public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout
         try { config = JsonSerializer.Deserialize<Config>(json, Json); }
         catch (JsonException e) { throw new InvalidDataException("The settings file is damaged.", e); }
 
-        if (config is not { Version: 1 or CurrentVersion, Layouts: not null }
+        if (config is not { Version: >= 1 and <= CurrentVersion, Layouts: not null }
             || config.Layouts.Any(l => l is not { Id: not null, Name: not null, Apps: not null, Buttons: not null }))
             throw new InvalidDataException("The settings file is damaged or from a newer version.");
 
@@ -128,6 +132,10 @@ public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout
         return config with
         {
             Version = CurrentVersion,
+            // Before version 3 "off" was only the default, so those files get the new media row.
+            Bottom = config is { Version: < 3, Bottom: SliderRole.Off } ? SliderRole.Media : config.Bottom,
+            Left = config.Left == SliderRole.Media ? SliderRole.Off : config.Left,
+            Right = config.Right == SliderRole.Media ? SliderRole.Off : config.Right,
             Layouts = layouts,
             HoldKey = Keys.CanHold(config.HoldKey) ? config.HoldKey : Keys.RightCtrl,
         };
