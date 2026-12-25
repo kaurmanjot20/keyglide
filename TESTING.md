@@ -3,7 +3,7 @@
 Thanks for trying it. You don't need to do all of this; any section helps. When something goes wrong,
 please note your laptop model, your Windows version and what you did just before.
 
-"Hold key" means Right Ctrl unless you chose another one.
+"Hold key" means Left Alt unless you chose another one.
 
 ## Install
 
@@ -15,7 +15,7 @@ please note your laptop model, your Windows version and what you did just before
 
 - Hold it and move one finger. The cursor stays put, and taps don't click.
 - Release it. The pad goes away and the touchpad works as usual.
-- Ctrl+C, Ctrl+V and Ctrl+click should still work if your hold key is a Ctrl key.
+- Alt+Tab, Alt+F4 and Alt+click with a mouse should still work if your hold key is Left Alt. The same goes for Ctrl shortcuts if it is a Ctrl key.
 - Hold it, press Win+L, sign back in and type. Nothing should act as if a key is stuck.
 - If you use a Windows key as the hold key, a quick tap should still open Start.
 

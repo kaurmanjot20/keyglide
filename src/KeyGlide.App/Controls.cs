@@ -62,7 +62,7 @@ public sealed class KeyPicker : StackPanel
     private void ShowKey() => _button.Content = _store.Config.HoldKey switch
     {
         Keys.RightCtrl => "Right Ctrl",
-        0xA4 => "Left Alt",
+        Keys.LeftAlt => "Left Alt",
         0xA5 => "Right Alt",
         0x5B => "Left Windows",
         0x5C => "Right Windows",

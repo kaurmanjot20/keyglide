@@ -11,7 +11,7 @@ shortcuts. Let go and it's a normal touchpad again.
 - Previous, play/pause and next along the bottom, even while you're in another app.
 - Draw a shape or a letter to open an app or a link, or to press a shortcut.
 
-The hold key is Right Ctrl unless you pick another. If your PC has no precision touchpad, the pad
+The hold key is Left Alt unless you pick another. If your PC has no precision touchpad, the pad
 appears on screen and you use it with the mouse (no drawing there).
 
 ## Requirements

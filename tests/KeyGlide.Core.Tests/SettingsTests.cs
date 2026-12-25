@@ -10,7 +10,7 @@ public class SettingsTests
         var config = Config.Default;
 
         Assert.Equal((SliderRole.Brightness, SliderRole.Volume, SliderRole.Media), (config.Left, config.Right, config.Bottom));
-        Assert.Equal((0xA3, OverlayMode.Full, true, false, false),
+        Assert.Equal((0xA4, OverlayMode.Full, true, false, false),
             (config.HoldKey, config.Overlay, config.PauseInFullScreen, config.MouseMode, config.SetupDone));
     }
 
@@ -48,10 +48,10 @@ public class SettingsTests
     [InlineData(0x01)]
     [InlineData(0x1B)]
     [InlineData(999)]
-    public void An_unusable_hold_key_falls_back_to_right_ctrl(int key)
+    public void An_unusable_hold_key_falls_back_to_left_alt(int key)
     {
         var json = (Config.Default with { HoldKey = key }).ToJson();
 
-        Assert.Equal(0xA3, Config.Parse(json).HoldKey);
+        Assert.Equal(0xA4, Config.Parse(json).HoldKey);
     }
 }

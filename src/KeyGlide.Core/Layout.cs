@@ -67,7 +67,7 @@ public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout
     public bool Enabled { get; init; } = true;
     public SliderRole Left { get; init; } = SliderRole.Brightness;
     public SliderRole Right { get; init; } = SliderRole.Volume;
-    public int HoldKey { get; init; } = Keys.RightCtrl;
+    public int HoldKey { get; init; } = Keys.LeftAlt;
     public OverlayMode Overlay { get; init; } = OverlayMode.Full;
     public bool PauseInFullScreen { get; init; } = true;
     /// <summary>Use the on-screen mouse pad even if there is a precision touchpad.</summary>
@@ -151,7 +151,7 @@ public sealed record Config(int Version, SliderRole Bottom, IReadOnlyList<Layout
             Left = config.Left == SliderRole.Media ? SliderRole.Off : config.Left,
             Right = config.Right == SliderRole.Media ? SliderRole.Off : config.Right,
             Layouts = layouts,
-            HoldKey = Keys.CanHold(config.HoldKey) ? config.HoldKey : Keys.RightCtrl,
+            HoldKey = Keys.CanHold(config.HoldKey) ? config.HoldKey : Keys.LeftAlt,
         };
     }
 }

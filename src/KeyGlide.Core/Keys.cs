@@ -3,7 +3,7 @@ namespace KeyGlide.Core;
 /// <summary>Virtual-key chords, written as text such as "Ctrl+Shift+Esc".</summary>
 public static class Keys
 {
-    public const int RightCtrl = 0xA3;
+    public const int RightCtrl = 0xA3, LeftAlt = 0xA4;
 
     /// <summary>Any keyboard key except Esc.</summary>
     public static bool CanHold(int key) => key is >= 0x08 and <= 0xFE and not 0x1B;
