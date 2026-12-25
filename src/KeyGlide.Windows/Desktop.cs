@@ -36,9 +36,16 @@ public static class OverlayPlacement
 
 public static class FullScreen
 {
+    // Screen capture tools lay a window over the whole screen, which Windows reports as "busy".
+    // The user is still working, and often recording the pad.
+    private static readonly string[] CaptureTools = ["SnippingTool", "ScreenClippingHost", "ScreenSketch", "GameBar"];
+
+    public static bool Pauses(int state, string frontApp) =>
+        state is 3 or 4 || (state == 2 && !CaptureTools.Contains(frontApp, StringComparer.OrdinalIgnoreCase));
+
     /// <summary>True during a full-screen app, game or presentation.</summary>
     public static bool Active() =>
-        Native.SHQueryUserNotificationState(out var state) == 0 && state is 2 or 3 or 4;
+        Native.SHQueryUserNotificationState(out var state) == 0 && Pauses(state, ForegroundApp.Name());
 }
 
 /// <summary>Start with Windows, through the current user's Run key.</summary>
