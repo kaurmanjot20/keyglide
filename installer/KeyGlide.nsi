@@ -9,13 +9,34 @@ OutFile "..\dist\KeyGlide-${VERSION}-setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\KeyGlide"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-Icon "..\assets\keyglide.ico"
-UninstallIcon "..\assets\keyglide.ico"
 ManifestSupportedOS all
+ManifestDPIAware true
+BrandingText " "
 
-Page instfiles
-UninstPage uninstConfirm
-UninstPage instfiles
+; Modern UI ships with NSIS.
+!include "MUI2.nsh"
+!define MUI_ICON "..\assets\keyglide.ico"
+!define MUI_UNICON "..\assets\keyglide.ico"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "sidebar.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "sidebar.bmp"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP "header.bmp"
+!define MUI_HEADERIMAGE_UNBITMAP "header.bmp"
+
+!define MUI_WELCOMEPAGE_TITLE "Set up KeyGlide"
+!define MUI_WELCOMEPAGE_TEXT "Hold one key and your touchpad becomes a control pad.$\r$\n$\r$\nKeyGlide installs for your account only, so it needs no administrator rights. If it is already running, it will be closed first."
+!insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_TITLE "KeyGlide is ready"
+!define MUI_FINISHPAGE_TEXT "Hold your key to open the pad. It is Left Alt unless you have picked another."
+!define MUI_FINISHPAGE_RUN "$INSTDIR\KeyGlide.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "Open KeyGlide"
+!insertmacro MUI_PAGE_FINISH
+
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "English"
 
 !macro CloseApp
   nsExec::Exec 'taskkill /F /IM KeyGlide.exe'
@@ -52,8 +73,6 @@ Section
   WriteRegStr HKCU "${UNINSTALL}" "UninstallString" '"$INSTDIR\uninstall.exe"'
   WriteRegDWORD HKCU "${UNINSTALL}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINSTALL}" "NoRepair" 1
-  IfSilent +2
-    Exec '"$INSTDIR\KeyGlide.exe"'
 SectionEnd
 
 ; Settings in %APPDATA%\KeyGlide are kept.
